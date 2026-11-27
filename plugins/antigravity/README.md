@@ -8,6 +8,8 @@ An existing Sarj account and organization are required. The current OAuth flow r
 
 ## Install and connect
 
+[Download the standalone plugin ZIP](https://github.com/sarj-ai/mcp-integrations/releases/download/antigravity-v1.0.0/sarj-ai-antigravity-1.0.0.zip).
+
 Install this plugin directory or release ZIP with `agy plugin install <path-or-zip>`. In Antigravity open Customizations > Installed, find Sarj AI and authenticate the MCP connection with your Sarj account. Complete any OAuth prompts. The public client identifier in the package is not a secret.
 
 ## Try it
