@@ -2,8 +2,6 @@
 
 `@sarj-ai/ai-sdk-tools` connects [Vercel's AI SDK](https://ai-sdk.dev) to [Sarj AI](https://sarj.ai)'s authenticated MCP endpoint. It exposes four call-reading tools for Arabic-first enterprise voice workflows.
 
-**Release status:** this package is prepared for its first npm release. The installation command below becomes available after publication. It has not been listed in the AI SDK Tools Registry yet.
-
 | Tool                | Reads                                                                     |
 | ------------------- | ------------------------------------------------------------------------- |
 | `listCalls`         | Recent calls with status, scenario, creation-time, and pagination filters |
