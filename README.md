@@ -35,6 +35,16 @@ Open Customize, confirm the Sarj AI MCP server is present, and complete Sarj OAu
 
 For a manual MCP connection, copy the `sarj-ai` entry from `mcp.json` into your Cursor MCP configuration. Its explicit OAuth scope is `calls:read`.
 
+## Antigravity
+
+The Antigravity plugin is in [`plugins/antigravity`](plugins/antigravity). It includes the four call-read tools, OAuth setup, three starter prompts and the official square logo. Install that directory or the standalone release ZIP; the package validates independently from the other client formats in this repository.
+
+```sh
+agy plugin install https://github.com/sarj-ai/mcp-integrations/tree/main/plugins/antigravity
+```
+
+Complete Sarj OAuth under Customizations > Installed. See the plugin README for account permissions and examples.
+
 ## Gemini CLI
 
 ```sh

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sarj": {
+      "serverUrl": "https://platform-api.sarj.ai/api/v1/mcp",
+      "oauth": {
+        "clientId": "sarj-mcp-public",
+        "scopes": ["calls:read"]
+      },
+      "enabledTools": ["listCalls", "getCall", "getCallTranscript", "getCallAnalysis"]
+    }
+  }
+}
