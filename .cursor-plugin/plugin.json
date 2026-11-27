@@ -1,5 +1,7 @@
 {
   "name": "sarj-ai",
+  "displayName": "Sarj AI",
+  "publisher": "Sarj AI",
   "version": "1.0.0",
   "description": "Review Sarj AI call history, details, transcripts and outcomes from your connected organization.",
   "author": { "name": "Sarj AI", "email": "support@sarj.ai" },
