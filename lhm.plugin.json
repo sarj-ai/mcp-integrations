@@ -1,0 +1,341 @@
+{
+  "identifier": "sarj-ai",
+  "name": "Sarj AI",
+  "version": "1.1.0",
+  "description": "Read call history, transcripts and analysis from Sarj AI, the Arabic-first enterprise voice and chat platform. Hosted OAuth MCP with organization-scoped access; call-management operations require separate write authorization.",
+  "author": "Sarj AI",
+  "authorUrl": "https://github.com/sarj-ai",
+  "homepage": "https://sarj.ai",
+  "cloudEndpoint": "https://platform-api.sarj.ai/api/v1/mcp",
+  "icon": "https://raw.githubusercontent.com/sarj-ai/mcp-integrations/main/assets/logo.png",
+  "tags": [
+    "arabic",
+    "voice-ai",
+    "call-analytics",
+    "enterprise",
+    "oauth"
+  ],
+  "tools": [
+    {
+      "name": "listCalls",
+      "description": "List this organization's calls, newest first. Use getCallTranscript to read one call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "in_progress",
+                  "transferring",
+                  "transferred",
+                  "completed",
+                  "timeout",
+                  "user_rejected",
+                  "max_duration_reached",
+                  "failed",
+                  "ringing",
+                  "voicemail",
+                  "dialing",
+                  "cancelled",
+                  "expired",
+                  "scheduled"
+                ],
+                "title": "CallStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "created_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created From",
+            "description": "Inclusive lower bound."
+          },
+          "created_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created To",
+            "description": "Exclusive upper bound."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 20
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id",
+            "description": "Organization to act in. Only Sarj super admins can name an organization other than their key's."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "createCall",
+      "description": "Start or schedule an outbound call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number",
+            "description": "Phone number to call in E.164 format: + and the country code, with no national trunk 0 (for example +966512345678, not +9660512345678 or 0966512345678). Undialable numbers are rejected with 422.",
+            "examples": [
+              "+966512345678"
+            ]
+          },
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Scenario Id",
+            "description": "Active scenario UUID from the dashboard.",
+            "examples": [
+              "550e8400-e29b-41d4-a716-446655440000"
+            ]
+          },
+          "variables": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Variables",
+            "description": "Template variables to inject into the scenario."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar",
+              "ur"
+            ],
+            "title": "Language",
+            "description": "Call language.",
+            "default": "ar"
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At",
+            "description": "Future dial time with timezone, 10 minutes to 30 days ahead. Omitted or null: dial now. Outside the scenario's calling window, the call waits for its next opening."
+          },
+          "schedule_config_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Config Id",
+            "description": "Retry policy ID. Omitted: use the scenario's default policy, if configured.",
+            "examples": [
+              "01890000-0000-7000-8000-000000000000"
+            ]
+          }
+        },
+        "required": [
+          "phone_number",
+          "scenario_id"
+        ]
+      }
+    },
+    {
+      "name": "cancelScheduledCall",
+      "description": "Cancel a pending call or retry, ending its retry chain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id",
+            "description": "Call id (UUID), as returned in the `id` field."
+          }
+        },
+        "required": [
+          "call_id"
+        ]
+      }
+    },
+    {
+      "name": "rescheduleScheduledCall",
+      "description": "Move a pending call to a new dial time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id",
+            "description": "Call id (UUID), as returned in the `id` field."
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled At",
+            "description": "New dial time with timezone, 10 minutes to 30 days ahead."
+          }
+        },
+        "required": [
+          "call_id",
+          "scheduled_at"
+        ]
+      }
+    },
+    {
+      "name": "getCall",
+      "description": "Get a call's details and latest outcome.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id",
+            "description": "Call id (UUID), as returned in the `id` field."
+          }
+        },
+        "required": [
+          "call_id"
+        ]
+      }
+    },
+    {
+      "name": "sendFeedbackToSarj",
+      "description": "Send feedback to the Sarj team when these tools could not do what the user asked. Use it when no tool can do the task (missing), a tool failed or returned something wrong (broken), a tool or its result was unclear (confusing), or the user suggests an improvement or asks you to send feedback (idea). Send it at most once per task, and never to log progress or to test it. Describe what the user wanted and what was missing in general terms. Never include secrets, credentials, phone numbers, call transcripts or other customer data. Tell the user you sent feedback. Feedback goes to Sarj's team, not to the user's organization.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "broken",
+              "confusing",
+              "idea"
+            ],
+            "title": "McpFeedbackKind"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "^\\s*[^\\s\\x00][^\\x00]*$",
+            "title": "Description",
+            "description": "What the user wanted and what was missing, in general terms."
+          },
+          "tool_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Name",
+            "description": "The tool this feedback is about, if any."
+          }
+        },
+        "required": [
+          "kind",
+          "description"
+        ]
+      }
+    },
+    {
+      "name": "getCallTranscript",
+      "description": "Get the turns the agent heard and spoke during a call, with UTC times and call offsets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Call Id"
+          }
+        },
+        "required": [
+          "call_id"
+        ]
+      }
+    },
+    {
+      "name": "getCallAnalysis",
+      "description": "Get the data a call collected, its outcome, caller experience and quality flags. Fields stay null until post-call analysis finishes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Call Id"
+          }
+        },
+        "required": [
+          "call_id"
+        ]
+      }
+    }
+  ]
+}
