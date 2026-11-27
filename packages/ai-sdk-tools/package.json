@@ -1,0 +1,72 @@
+{
+  "name": "@sarj-ai/ai-sdk-tools",
+  "version": "0.1.0",
+  "description": "Read Sarj AI calls, transcripts, and analysis with Vercel AI SDK tools over authenticated MCP.",
+  "license": "MIT",
+  "author": "Sarj AI",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sarj-ai/mcp-integrations.git",
+    "directory": "packages/ai-sdk-tools"
+  },
+  "homepage": "https://github.com/sarj-ai/mcp-integrations/tree/main/packages/ai-sdk-tools#readme",
+  "bugs": {
+    "url": "https://github.com/sarj-ai/mcp-integrations/issues"
+  },
+  "keywords": [
+    "ai-sdk",
+    "sarj",
+    "mcp",
+    "voice",
+    "calls",
+    "transcripts",
+    "tools"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "example": "tsx examples/synthetic.ts",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build && npm run example",
+    "check:package": "node scripts/check-package.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.183"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/json-schema": "^7.0.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "@types/node": "26.6.11",
+    "ai": "7.0.183",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}
