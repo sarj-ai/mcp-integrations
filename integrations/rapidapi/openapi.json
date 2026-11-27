@@ -1,0 +1,2072 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sarj AI Call Analytics",
+    "version": "1.0.0",
+    "summary": "Four authenticated reads for Sarj AI call history, details, transcripts and analysis.",
+    "description": "Read existing calls belonging to your Sarj AI organization. Requires an existing Sarj account and your own organization-scoped calls:read API key. List, transcript and analysis access must also be enabled for the organization and may require pilot eligibility. Installing or subscribing through RapidAPI does not enable Sarj features. Existing Sarj service terms and billing apply. Supply your own bearer credential for each request; no shared provider credential is supplied. Call records can contain personal or confidential information. Restrict application access and avoid exposing credentials or unredacted call payloads in logs or public examples.",
+    "contact": {
+      "name": "Sarj AI Engineering",
+      "email": "engineering@sarj.ai",
+      "url": "https://sarj.ai/contact"
+    },
+    "termsOfService": "https://sarj.ai/terms",
+    "x-logo": {
+      "url": "https://raw.githubusercontent.com/sarj-ai/mcp-integrations/main/assets/logo.png",
+      "altText": "Sarj AI"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://platform-api.sarj.ai/api/v1",
+      "description": "Sarj AI authenticated API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Call analytics",
+      "description": "Organization-scoped call-reading operations."
+    }
+  ],
+  "paths": {
+    "/calls": {
+      "get": {
+        "tags": [
+          "Call analytics"
+        ],
+        "summary": "List calls",
+        "description": "List this organization's calls, newest first. Use getCallTranscript to read one call. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
+        "operationId": "listCalls",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CallStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "created_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive lower bound.",
+              "title": "Created From"
+            },
+            "description": "Inclusive lower bound."
+          },
+          {
+            "name": "created_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive upper bound.",
+              "title": "Created To"
+            },
+            "description": "Exclusive upper bound."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key or organization cannot use this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The organization was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error with a request ID for support correlation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SarjBearer": []
+          }
+        ]
+      }
+    },
+    "/calls/{call_id}": {
+      "get": {
+        "tags": [
+          "Call analytics"
+        ],
+        "summary": "Get a call",
+        "description": "Get a call's details and latest outcome. Requires calls:read for the credential's organization.",
+        "operationId": "getCall",
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Call id (UUID), as returned in the `id` field.",
+              "title": "Call Id"
+            },
+            "description": "Call id (UUID), as returned in the `id` field."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PublicCallDetail_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "API key not associated with an organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Call not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error with a request ID for support correlation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SarjBearer": []
+          }
+        ]
+      }
+    },
+    "/calls/{call_id}/transcript": {
+      "get": {
+        "tags": [
+          "Call analytics"
+        ],
+        "summary": "Get a call transcript",
+        "description": "Get the turns the agent heard and spoke during a call, with UTC times and call offsets. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
+        "operationId": "getCallTranscript",
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallTranscriptResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key or organization cannot use this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The call was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error with a request ID for support correlation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SarjBearer": []
+          }
+        ]
+      }
+    },
+    "/calls/{call_id}/analysis": {
+      "get": {
+        "tags": [
+          "Call analytics"
+        ],
+        "summary": "Get a call analysis",
+        "description": "Get the data a call collected, its outcome, caller experience and quality flags. Fields stay null until post-call analysis finishes. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
+        "operationId": "getCallAnalysis",
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAnalysisResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key or organization cannot use this action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The call was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error with a request ID for support correlation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SarjBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiResponse_PublicCallDetail_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicCallDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PublicCallDetail]"
+      },
+      "PublicCallDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Call ID."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Call status."
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number",
+            "description": "Call phone number."
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id",
+            "description": "Call scenario ID."
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Call language."
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneDirection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Call direction."
+          },
+          "variables": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Variables",
+            "description": "Stored scenario variables; empty when unavailable."
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration",
+            "description": "Duration in seconds; null before the call ends or if unavailable."
+          },
+          "recording_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Url",
+            "description": "Signed download URL; prefer `permanent_recording_url` when available. Expires 24h after issue when recording endpoints are enabled, otherwise 7d. Null before the call ends or when no recording exists.",
+            "deprecated": true
+          },
+          "permanent_recording_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permanent Recording Url",
+            "description": "Stable recording link; requires your API key and does not expire. Null before the call ends, without a recording, or while recording endpoints are disabled (use `recording_url` during rollout)."
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicTranscriptMessage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript",
+            "description": "Spoken messages in order; null before the call ends or when unavailable."
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicCallReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Async post-call assessment for `completed` or `max_duration_reached` calls. Null until ready, for other terminal statuses, or permanently if analysis fails or is skipped. Bound polling; webhooks carry the final available outcome."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Created at; booking time for scheduled calls."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Last updated."
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "Answered at."
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At",
+            "description": "Ended at."
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At",
+            "description": "Booked dial time for a scheduled call or platform retry; null for immediate calls."
+          },
+          "is_retry": {
+            "type": "boolean",
+            "title": "Is Retry",
+            "description": "Whether this is a platform-booked retry.",
+            "default": false
+          },
+          "retry_attempt_number": {
+            "type": "integer",
+            "title": "Retry Attempt Number",
+            "description": "Dial attempt number, starting at 1.",
+            "default": 1
+          },
+          "root_call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Call Id",
+            "description": "First attempt's call ID; null on the first or only attempt."
+          },
+          "next_retry_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Retry At",
+            "description": "Next pending dial time in this retry group; null if none."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PublicCallDetail"
+      },
+      "PublicCallReport": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "Report generated at."
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/PublicCallOutcome",
+            "description": "Call outcome assessment."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "outcome"
+        ],
+        "title": "PublicCallReport"
+      },
+      "PublicCallOutcome": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure",
+              "error"
+            ],
+            "title": "Status",
+            "description": "Outcome against scenario criteria; `error` means assessment failed."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Outcome explanation."
+          },
+          "success_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSuccessCriteriaResult"
+            },
+            "type": "array",
+            "title": "Success Criteria",
+            "description": "Per-criterion results."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "success_criteria"
+        ],
+        "title": "PublicCallOutcome"
+      },
+      "PublicSuccessCriteriaResult": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Configured scenario criterion."
+          },
+          "achieved": {
+            "type": "boolean",
+            "title": "Achieved",
+            "description": "Whether the criterion was met."
+          },
+          "is_primary": {
+            "type": "boolean",
+            "title": "Is Primary",
+            "description": "Whether this is the primary scenario criterion."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "achieved",
+          "is_primary"
+        ],
+        "title": "PublicSuccessCriteriaResult"
+      },
+      "Language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "ar",
+          "ur"
+        ],
+        "title": "Language",
+        "description": "Language codes in ISO 639-1"
+      },
+      "PublicTranscriptMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "description": "Speaker: `user` (customer) or `assistant` (AI)."
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "Spoken text."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "PublicTranscriptMessage"
+      },
+      "PhoneDirection": {
+        "type": "string",
+        "enum": [
+          "inbound",
+          "outbound"
+        ],
+        "title": "PhoneDirection"
+      },
+      "ResponseMeta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Opaque correlation ID, also in `X-Request-ID`. Reuses that request header when non-empty, otherwise generates an ID. If null, use the response header."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResponseMeta",
+        "description": "Request metadata."
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ValidationErrorPayload"
+              },
+              {
+                "$ref": "#/components/schemas/UnauthorizedPayload"
+              },
+              {
+                "$ref": "#/components/schemas/ForbiddenPayload"
+              },
+              {
+                "$ref": "#/components/schemas/NotFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/InternalErrorPayload"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneNumberBlockedPayload"
+              },
+              {
+                "$ref": "#/components/schemas/CallLimitExceededPayload"
+              },
+              {
+                "$ref": "#/components/schemas/OutboundCallFailedPayload"
+              },
+              {
+                "$ref": "#/components/schemas/ScenarioNotFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/ScenarioForbiddenPayload"
+              },
+              {
+                "$ref": "#/components/schemas/ScenarioInvalidConfigPayload"
+              },
+              {
+                "$ref": "#/components/schemas/NoOrganizationPayload"
+              },
+              {
+                "$ref": "#/components/schemas/CallNotFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/OauthInvalidRedirectUriPayload"
+              },
+              {
+                "$ref": "#/components/schemas/InvalidScheduleTimePayload"
+              },
+              {
+                "$ref": "#/components/schemas/ScheduleConfigNotFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/CallNotPendingPayload"
+              },
+              {
+                "$ref": "#/components/schemas/ConflictPayload"
+              }
+            ],
+            "title": "Error",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "call_limit_exceeded": "#/components/schemas/CallLimitExceededPayload",
+                "call_not_found": "#/components/schemas/CallNotFoundPayload",
+                "call_not_pending": "#/components/schemas/CallNotPendingPayload",
+                "conflict": "#/components/schemas/ConflictPayload",
+                "forbidden": "#/components/schemas/ForbiddenPayload",
+                "internal_error": "#/components/schemas/InternalErrorPayload",
+                "invalid_schedule_time": "#/components/schemas/InvalidScheduleTimePayload",
+                "no_organization": "#/components/schemas/NoOrganizationPayload",
+                "not_found": "#/components/schemas/NotFoundPayload",
+                "oauth_invalid_redirect_uri": "#/components/schemas/OauthInvalidRedirectUriPayload",
+                "outbound_call_failed": "#/components/schemas/OutboundCallFailedPayload",
+                "phone_number_blocked": "#/components/schemas/PhoneNumberBlockedPayload",
+                "scenario_forbidden": "#/components/schemas/ScenarioForbiddenPayload",
+                "scenario_invalid_config": "#/components/schemas/ScenarioInvalidConfigPayload",
+                "scenario_not_found": "#/components/schemas/ScenarioNotFoundPayload",
+                "schedule_config_not_found": "#/components/schemas/ScheduleConfigNotFoundPayload",
+                "unauthorized": "#/components/schemas/UnauthorizedPayload",
+                "validation_error": "#/components/schemas/ValidationErrorPayload"
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error",
+          "meta"
+        ],
+        "title": "ErrorResponse",
+        "description": "Public API error. Branch on `error.type`; SDKs preserve raw payloads for unknown variants."
+      },
+      "OutboundCallFailedPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "outbound_call_failed",
+            "title": "Type",
+            "default": "outbound_call_failed"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Call-service failure reason; for diagnostics."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "reason",
+          "type"
+        ],
+        "title": "OutboundCallFailedPayload"
+      },
+      "OauthInvalidRedirectUriPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "oauth_invalid_redirect_uri",
+            "title": "Type",
+            "default": "oauth_invalid_redirect_uri"
+          },
+          "redirect_uri": {
+            "type": "string",
+            "title": "Redirect Uri"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "redirect_uri",
+          "type"
+        ],
+        "title": "OauthInvalidRedirectUriPayload"
+      },
+      "ScenarioForbiddenPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "scenario_forbidden",
+            "title": "Type",
+            "default": "scenario_forbidden"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "scenario_id",
+          "type"
+        ],
+        "title": "ScenarioForbiddenPayload"
+      },
+      "ScheduleConfigNotFoundPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "schedule_config_not_found",
+            "title": "Type",
+            "default": "schedule_config_not_found"
+          },
+          "schedule_config_id": {
+            "type": "string",
+            "title": "Schedule Config Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "schedule_config_id",
+          "type"
+        ],
+        "title": "ScheduleConfigNotFoundPayload"
+      },
+      "InvalidScheduleTimePayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "invalid_schedule_time",
+            "title": "Type",
+            "default": "invalid_schedule_time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "InvalidScheduleTimePayload"
+      },
+      "PhoneNumberBlockedPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "phone_number_blocked",
+            "title": "Type",
+            "default": "phone_number_blocked"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number",
+            "description": "The phone number that is blocked."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "phone_number",
+          "type"
+        ],
+        "title": "PhoneNumberBlockedPayload"
+      },
+      "CallNotPendingPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "call_not_pending",
+            "title": "Type",
+            "default": "call_not_pending"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "status",
+          "type"
+        ],
+        "title": "CallNotPendingPayload"
+      },
+      "CallLimitExceededPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "call_limit_exceeded",
+            "title": "Type",
+            "default": "call_limit_exceeded"
+          },
+          "phone_number": {
+            "type": "string",
+            "title": "Phone Number",
+            "description": "The phone number that hit the limit."
+          },
+          "call_limit": {
+            "type": "integer",
+            "title": "Call Limit",
+            "description": "The per-number call limit that was reached."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "phone_number",
+          "call_limit",
+          "type"
+        ],
+        "title": "CallLimitExceededPayload"
+      },
+      "UnauthorizedPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "unauthorized",
+            "title": "Type",
+            "default": "unauthorized"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "UnauthorizedPayload"
+      },
+      "InternalErrorPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "internal_error",
+            "title": "Type",
+            "default": "internal_error"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "InternalErrorPayload"
+      },
+      "CallNotFoundPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "call_not_found",
+            "title": "Type",
+            "default": "call_not_found"
+          },
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "call_id",
+          "type"
+        ],
+        "title": "CallNotFoundPayload"
+      },
+      "ConflictPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "conflict",
+            "title": "Type",
+            "default": "conflict"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Machine-readable reason for the conflict; `conflict` when none is given."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "code",
+          "type"
+        ],
+        "title": "ConflictPayload"
+      },
+      "NotFoundPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "not_found",
+            "title": "Type",
+            "default": "not_found"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "NotFoundPayload"
+      },
+      "ForbiddenPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "forbidden",
+            "title": "Type",
+            "default": "forbidden"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "ForbiddenPayload"
+      },
+      "NoOrganizationPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "no_organization",
+            "title": "Type",
+            "default": "no_organization"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "type"
+        ],
+        "title": "NoOrganizationPayload"
+      },
+      "ScenarioNotFoundPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "scenario_not_found",
+            "title": "Type",
+            "default": "scenario_not_found"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "scenario_id",
+          "type"
+        ],
+        "title": "ScenarioNotFoundPayload"
+      },
+      "ScenarioInvalidConfigPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "scenario_invalid_config",
+            "title": "Type",
+            "default": "scenario_invalid_config"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "scenario_id",
+          "type"
+        ],
+        "title": "ScenarioInvalidConfigPayload"
+      },
+      "ValidationErrorPayload": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "For display; branch on `type`, not this text."
+          },
+          "type": {
+            "type": "string",
+            "const": "validation_error",
+            "title": "Type",
+            "default": "validation_error"
+          },
+          "field_violations": {
+            "items": {
+              "$ref": "#/components/schemas/FieldViolation"
+            },
+            "type": "array",
+            "title": "Field Violations",
+            "description": "Per-field validation details."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "field_violations",
+          "type"
+        ],
+        "title": "ValidationErrorPayload"
+      },
+      "FieldViolation": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "Dot-separated invalid-field path."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Validation message."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldViolation"
+      },
+      "CallTranscriptResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CallTranscriptData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CallTranscriptResponse"
+      },
+      "CallTranscriptData": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/CallTranscriptTurn"
+            },
+            "type": "array",
+            "title": "Turns",
+            "description": "Spoken or typed turns in order; empty until the call ends."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "call_id",
+          "started_at",
+          "turns"
+        ],
+        "title": "CallTranscriptData"
+      },
+      "CallTranscriptTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp",
+            "description": "When the turn was recorded, in UTC."
+          },
+          "offset_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset Ms",
+            "description": "Milliseconds from the call's started_at to timestamp."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "text",
+          "timestamp",
+          "offset_ms"
+        ],
+        "title": "CallTranscriptTurn"
+      },
+      "CallStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "in_progress",
+          "transferring",
+          "transferred",
+          "completed",
+          "timeout",
+          "user_rejected",
+          "max_duration_reached",
+          "failed",
+          "ringing",
+          "voicemail",
+          "dialing",
+          "cancelled",
+          "expired",
+          "scheduled"
+        ],
+        "title": "CallStatus"
+      },
+      "CallAnalysisResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CallAnalysisData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CallAnalysisResponse"
+      },
+      "CallAnalysisData": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "title": "Call Id"
+          },
+          "collected_data": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected Data",
+            "description": "Data post-call analysis collected; null until it collects data."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicCallOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome against success criteria; null until analyzed."
+          },
+          "agent_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallAnalysisAgentOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caller_experience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallAnalysisCallerExperience"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/CallAnalysisFlag"
+            },
+            "type": "array",
+            "title": "Flags",
+            "description": "Quality flags detected in the call."
+          },
+          "analysis_state": {
+            "$ref": "#/components/schemas/CallAnalysisState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "call_id",
+          "collected_data",
+          "outcome",
+          "agent_outcome",
+          "caller_experience",
+          "flags",
+          "analysis_state"
+        ],
+        "title": "CallAnalysisData"
+      },
+      "CallAnalysisFlag": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/FlagPriority"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/DetectionSeverity"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "priority",
+          "severity",
+          "explanation",
+          "evidence"
+        ],
+        "title": "CallAnalysisFlag"
+      },
+      "DetectionSeverity": {
+        "type": "string",
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "title": "DetectionSeverity"
+      },
+      "FlagPriority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "FlagPriority"
+      },
+      "CallAnalysisCallerExperience": {
+        "properties": {
+          "sentiment": {
+            "$ref": "#/components/schemas/CallerSentiment"
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating",
+            "description": "Caller experience rating from 1 to 5."
+          },
+          "rating_rationale": {
+            "type": "string",
+            "title": "Rating Rationale"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "purpose_achieved": {
+            "type": "boolean",
+            "title": "Purpose Achieved"
+          },
+          "purpose_outcome": {
+            "type": "string",
+            "title": "Purpose Outcome"
+          },
+          "feeling_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feeling Keywords"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sentiment",
+          "rating",
+          "rating_rationale",
+          "purpose",
+          "purpose_achieved",
+          "purpose_outcome",
+          "feeling_keywords"
+        ],
+        "title": "CallAnalysisCallerExperience"
+      },
+      "CallerSentiment": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "neutral",
+          "frustrated",
+          "angry"
+        ],
+        "title": "CallerSentiment"
+      },
+      "CallAnalysisState": {
+        "properties": {
+          "flags": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlagsState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Quality flag analysis state; null before it starts."
+          },
+          "caller_experience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Caller experience analysis state; null before it starts."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "flags",
+          "caller_experience"
+        ],
+        "title": "CallAnalysisState"
+      },
+      "FlagsState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "evaluated",
+          "insufficient_evidence",
+          "failed",
+          "not_configured",
+          "switched_off",
+          "scenario_moved"
+        ],
+        "title": "FlagsState"
+      },
+      "ExperienceState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "assessed",
+          "insufficient_evidence",
+          "failed"
+        ],
+        "title": "ExperienceState"
+      },
+      "JsonValue": {},
+      "CallAnalysisAgentOutcome": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AgentOutcomeStatus"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "failure_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AgentFailureReason"
+            },
+            "type": "array",
+            "title": "Failure Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "failure_reasons"
+        ],
+        "title": "CallAnalysisAgentOutcome"
+      },
+      "AgentFailureReason": {
+        "type": "string",
+        "enum": [
+          "comprehension_failure",
+          "flow_deviation",
+          "handling_breakdown",
+          "delivery_friction",
+          "transfer_trigger_failure",
+          "fallback_failure",
+          "termination_failure",
+          "logging_discrepancy"
+        ],
+        "title": "AgentFailureReason"
+      },
+      "AgentOutcomeStatus": {
+        "type": "string",
+        "enum": [
+          "helpful",
+          "not_helpful",
+          "no_answer"
+        ],
+        "title": "AgentOutcomeStatus"
+      },
+      "CallListResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CallListData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CallListResponse"
+      },
+      "CallListData": {
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/CallSummary"
+            },
+            "type": "array",
+            "title": "Calls"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as cursor to read the next page; null on the last."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calls",
+          "next_cursor"
+        ],
+        "title": "CallListData"
+      },
+      "CallSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneDirection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration",
+            "description": "Duration in seconds; null before the call ends."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcomeStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Post-call outcome; null until the analysis is ready."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "scenario_id",
+          "direction",
+          "created_at",
+          "started_at",
+          "ended_at",
+          "duration",
+          "outcome"
+        ],
+        "title": "CallSummary"
+      },
+      "CallOutcomeStatus": {
+        "type": "string",
+        "enum": [
+          "success",
+          "failure",
+          "error"
+        ],
+        "title": "CallOutcomeStatus"
+      }
+    },
+    "securitySchemes": {
+      "SarjBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your own Sarj organization credential with calls:read. Paste the raw key; the client adds the Bearer prefix. Organization feature/pilot gates remain enforced."
+      }
+    }
+  },
+  "security": [
+    {
+      "SarjBearer": []
+    }
+  ],
+  "externalDocs": {
+    "description": "Sarj API and MCP documentation",
+    "url": "https://platform-docs.sarj.ai/mcp-server"
+  }
+}
