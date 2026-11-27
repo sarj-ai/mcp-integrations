@@ -2,9 +2,9 @@
 
 <img src="assets/logo.png" alt="Sarj AI — سرج" width="180" />
 
-Connect [Sarj AI](https://sarj.ai) to Cursor, Gemini CLI, Cline and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
+Connect [Sarj AI](https://sarj.ai) to Cursor, Antigravity, Gemini CLI, Cline, the Vercel AI SDK and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
 
-The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. These packages connect directly to Sarj using Streamable HTTP and OAuth. No local server, API key in the repository, or backend deployment is required.
+The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. The MCP client configurations connect directly using Streamable HTTP and OAuth. The AI SDK package uses your own organization-scoped API key or existing bearer token. Setup uses the existing hosted service.
 
 ## What you can do
 
@@ -62,6 +62,16 @@ cline mcp install sarj-ai --transport http https://platform-api.sarj.ai/api/v1/m
 ```
 
 Complete OAuth and review the permissions displayed before approving. Clients that do not allow selecting OAuth scopes may request additional scopes advertised by Sarj's authorization server; only approve permissions you intend to grant. Use the Cursor or Gemini configuration above when you need an explicitly read-scoped package.
+
+## Vercel AI SDK
+
+Install the published [`@sarj-ai/ai-sdk-tools`](https://www.npmjs.com/package/@sarj-ai/ai-sdk-tools) package with AI SDK 7:
+
+```sh
+npm install @sarj-ai/ai-sdk-tools ai
+```
+
+It exposes the four call-read tools listed above. Supply a `calls:read` credential for your organization and close the client after tool execution. See the [package guide](packages/ai-sdk-tools/README.md) for typed inputs, model examples, streaming cleanup and privacy guidance.
 
 ## Example requests
 
