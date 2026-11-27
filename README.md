@@ -1,0 +1,79 @@
+# Sarj AI MCP integrations
+
+<img src="assets/logo.png" alt="Sarj AI — سرج" width="180" />
+
+Connect [Sarj AI](https://sarj.ai) to Cursor, Gemini CLI, Cline and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
+
+The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. These packages connect directly to Sarj using Streamable HTTP and OAuth. No local server, API key in the repository, or backend deployment is required.
+
+## What you can do
+
+| Workflow | MCP tool |
+| --- | --- |
+| Find recent calls or filter by status, scenario and creation date | `listCalls` |
+| Inspect one call's status, duration and recorded outcome | `getCall` |
+| Read the available conversation transcript | `getCallTranscript` |
+| Review available outcomes, caller experience and analysis | `getCallAnalysis` |
+
+Transcript and analysis availability depends on completion, processing and the features enabled for your organization. Missing or pending values remain unavailable.
+
+## Before connecting
+
+Use an existing Sarj organization account. OAuth access is limited by the approved scopes and your account's organization permissions. These packages request **`calls:read`** only. Sarj's current OAuth connection flow requires an account role that can create API credentials; contact your organization administrator or [Sarj support](https://sarj.ai/contact) if authorization is denied.
+
+The production server also advertises call-management tools. Starting, cancelling or rescheduling calls requires `calls:write`; the Cursor and Gemini configurations in this repository do not request that scope. Gemini additionally limits the available tools to the four read tools above. Normal client tool approvals apply.
+
+## Cursor
+
+The Cursor plugin manifest is at `.cursor-plugin/plugin.json`. While marketplace review is pending, clone this repository into Cursor's local plugin directory and reload Cursor:
+
+```sh
+git clone https://github.com/sarj-ai/mcp-integrations ~/.cursor/plugins/local/sarj-ai
+```
+
+Open Customize, confirm the Sarj AI MCP server is present, and complete Sarj OAuth. Local plugin availability can be controlled by your organization's Cursor policy.
+
+For a manual MCP connection, copy the `sarj-ai` entry from `mcp.json` into your Cursor MCP configuration. Its explicit OAuth scope is `calls:read`.
+
+## Gemini CLI
+
+```sh
+gemini extensions install https://github.com/sarj-ai/mcp-integrations
+```
+
+Review the installation prompt, then use `/mcp auth sarj-ai` if authentication is requested. The extension uses the existing hosted endpoint, requests `calls:read`, and exposes only the four read tools. The repository carries the `gemini-cli-extension` topic for discovery in the Gemini CLI extension gallery; gallery indexing and marketplace approval are controlled by their publishers.
+
+## Cline
+
+Add a remote server using Streamable HTTP and the endpoint above. The marketplace entry is submitted separately to Cline's registry.
+
+```sh
+cline mcp install sarj-ai --transport http https://platform-api.sarj.ai/api/v1/mcp
+```
+
+Complete OAuth and review the permissions displayed before approving. Clients that do not allow selecting OAuth scopes may request additional scopes advertised by Sarj's authorization server; only approve permissions you intend to grant. Use the Cursor or Gemini configuration above when you need an explicitly read-scoped package.
+
+## Example requests
+
+- List my five most recent Sarj calls and summarize their statuses.
+- Find my latest completed call and show its duration and recorded outcome.
+- List completed calls created in the past seven days.
+- Summarize the transcript of my latest completed call.
+- Review the latest completed call's available analysis and caller experience.
+
+## Demo and documentation
+
+Watch the [synthetic walkthrough and MCP verification](https://drive.google.com/file/d/18fJpJIpPXIR2hOazZafatvEQFmsXpv7P/view). The video distinguishes a fresh local installation with generic seeded data from actual production MCP checks against an isolated sample workspace. It contains no customer dataset or reviewer credentials.
+
+- [MCP setup documentation](https://platform-docs.sarj.ai/mcp-server)
+- [Website](https://sarj.ai)
+- [Support](https://sarj.ai/contact)
+- [Privacy policy](https://sarj.ai/privacy)
+- [Terms of service](https://sarj.ai/terms)
+- Official MCP Registry name: `ai.sarj/sarj`
+
+This repository contains client configuration and documentation. The Sarj hosted service has its own terms and access requirements. Directory submission does not imply endorsement or approval by the directory operator.
+
+## License
+
+Configuration and documentation are provided under the MIT license. Sarj AI's name and logos remain Sarj AI brand assets; the license does not grant trademark rights.

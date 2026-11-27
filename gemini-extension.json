@@ -1,0 +1,16 @@
+{
+  "name": "sarj-ai",
+  "version": "1.0.0",
+  "description": "Review Sarj AI call history, details, transcripts and outcomes with your organization's permissions.",
+  "mcpServers": {
+    "sarj-ai": {
+      "httpUrl": "https://platform-api.sarj.ai/api/v1/mcp",
+      "oauth": {
+        "enabled": true,
+        "clientId": "sarj-mcp-public",
+        "scopes": ["calls:read"]
+      },
+      "includeTools": ["listCalls", "getCall", "getCallTranscript", "getCallAnalysis"]
+    }
+  }
+}

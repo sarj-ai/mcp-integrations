@@ -1,0 +1,12 @@
+{
+  "name": "sarj-ai",
+  "version": "1.0.0",
+  "description": "Review Sarj AI call history, details, transcripts and outcomes from your connected organization.",
+  "author": { "name": "Sarj AI", "email": "support@sarj.ai" },
+  "homepage": "https://sarj.ai",
+  "repository": "https://github.com/sarj-ai/mcp-integrations",
+  "license": "MIT",
+  "keywords": ["sarj", "calls", "call-analytics", "transcripts", "arabic", "mcp"],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}

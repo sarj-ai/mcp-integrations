@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sarj-ai": {
+      "url": "https://platform-api.sarj.ai/api/v1/mcp",
+      "auth": {
+        "CLIENT_ID": "sarj-mcp-public",
+        "scopes": ["calls:read"]
+      }
+    }
+  }
+}
