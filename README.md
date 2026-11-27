@@ -73,6 +73,10 @@ npm install @sarj-ai/ai-sdk-tools ai
 
 It exposes the four call-read tools listed above. Supply a `calls:read` credential for your organization and close the client after tool execution. See the [package guide](packages/ai-sdk-tools/README.md) for typed inputs, model examples, streaming cleanup and privacy guidance.
 
+## Windmill
+
+The [Windmill integration](integrations/windmill/README.md) includes a secret credential resource and a standalone TypeScript script for four existing REST reads. It supports call filters, pagination cursors and safe errors, with no runtime dependencies. Use your own organization-scoped `calls:read` key; organization/pilot eligibility applies.
+
 ## Example requests
 
 - List my five most recent Sarj calls and summarize their statuses.

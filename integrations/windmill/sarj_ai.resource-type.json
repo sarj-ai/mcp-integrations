@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "api_key"
+  ],
+  "properties": {
+    "api_key": {
+      "type": "string",
+      "format": "password",
+      "title": "Sarj API key",
+      "description": "Your organization-scoped calls:read key. Use a Windmill secret-variable reference so the credential is not stored in resource version history.",
+      "password": true
+    }
+  }
+}
