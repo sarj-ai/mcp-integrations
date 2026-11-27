@@ -32,6 +32,8 @@ HTTP Bearer authentication on every endpoint, configure the existing Sarj API
 base URL, and enrich the Hub listing with the official logo and account/access
 requirements. No reviewer credential is included in this repository.
 
+The listing uses `assets/rapidapi-icon.png`, the existing 180px first-party website touch icon, to meet the Hub image-size limit.
+
 The source definition alone is not a RapidAPI listing or an approval claim.
 
 - [Sarj AI](https://sarj.ai)
