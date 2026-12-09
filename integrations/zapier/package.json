@@ -1,6 +1,6 @@
 {
   "name": "sarj-zapier",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Sarj AI call triggers and explicit call-data lookups for Zapier.",
   "main": "index.js",
