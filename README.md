@@ -77,6 +77,10 @@ It exposes the four call-read tools listed above. Supply a `calls:read` credenti
 
 The [Windmill integration](integrations/windmill/README.md) includes a secret credential resource and a standalone TypeScript script for four existing REST reads. It supports call filters, pagination cursors and safe errors, with no runtime dependencies. Use your own organization-scoped `calls:read` key; organization/pilot eligibility applies.
 
+## Zapier and Make
+
+Private connector candidates share [one typed API core](packages/connector-core). [Zapier 1.1.0](integrations/zapier) retains existing private events and adds completion/report triggers, call actions and filtered searches. The [Make custom app](integrations/make) is generated in the official SDK layout and includes a universal API module. These source candidates are not publicly listed; private upload/creation and live tests remain gated. Pipedream is deferred.
+
 ## Example requests
 
 - List my five most recent Sarj calls and summarize their statuses.

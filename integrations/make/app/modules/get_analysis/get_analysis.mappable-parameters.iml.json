@@ -1,0 +1,12 @@
+[
+  {
+    "name": "call_id",
+    "label": "Call ID",
+    "type": "text",
+    "required": true,
+    "help": "Select a recent call or enter its UUID.",
+    "validate": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  }
+]

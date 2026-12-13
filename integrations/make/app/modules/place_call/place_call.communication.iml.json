@@ -1,0 +1,18 @@
+{
+  "url": "/calls",
+  "method": "POST",
+  "response": {
+    "output": "{{body.data}}",
+    "error": {
+      "message": "Requires calls:write. This can place a billable telephone call. If the result is ambiguous, check recent calls in Sarj by scenario, phone and creation time before retrying. There is no idempotency-key support.",
+      "type": "RuntimeError"
+    }
+  },
+  "body": {
+    "scenario_id": "{{parameters.scenario_id}}",
+    "phone_number": "{{parameters.phone_number}}",
+    "variables": "{{parseJSON(ifempty(parameters.variables; \"{}\"))}}",
+    "language": "{{ifempty(parameters.language; \"ar\")}}",
+    "scheduled_at": "{{if(parameters.scheduled_at; formatDate(parameters.scheduled_at; \"YYYY-MM-DDTHH:mm:ss.SSSZ\"); null)}}"
+  }
+}

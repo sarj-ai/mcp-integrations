@@ -1,0 +1,176 @@
+[
+  {
+    "name": "call_id",
+    "label": "Call Id",
+    "type": "text"
+  },
+  {
+    "name": "collected_data",
+    "label": "Collected Data",
+    "type": "collection"
+  },
+  {
+    "name": "outcome",
+    "label": "outcome",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "status",
+        "label": "status",
+        "type": "text"
+      },
+      {
+        "name": "reason",
+        "label": "Reason",
+        "type": "text"
+      },
+      {
+        "name": "success_criteria",
+        "label": "Success Criteria",
+        "type": "array",
+        "spec": {
+          "type": "collection",
+          "spec": [
+            {
+              "name": "text",
+              "label": "Text",
+              "type": "text"
+            },
+            {
+              "name": "achieved",
+              "label": "Achieved",
+              "type": "boolean"
+            },
+            {
+              "name": "is_primary",
+              "label": "Is Primary",
+              "type": "boolean"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "agent_outcome",
+    "label": "agent_outcome",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "status",
+        "label": "status",
+        "type": "text"
+      },
+      {
+        "name": "reason",
+        "label": "Reason",
+        "type": "text"
+      },
+      {
+        "name": "failure_reasons",
+        "label": "Failure Reasons",
+        "type": "array",
+        "spec": {
+          "type": "text"
+        }
+      }
+    ]
+  },
+  {
+    "name": "caller_experience",
+    "label": "caller_experience",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "sentiment",
+        "label": "sentiment",
+        "type": "text"
+      },
+      {
+        "name": "rating",
+        "label": "Rating",
+        "type": "number"
+      },
+      {
+        "name": "rating_rationale",
+        "label": "Rating Rationale",
+        "type": "text"
+      },
+      {
+        "name": "purpose",
+        "label": "Purpose",
+        "type": "text"
+      },
+      {
+        "name": "purpose_achieved",
+        "label": "Purpose Achieved",
+        "type": "boolean"
+      },
+      {
+        "name": "purpose_outcome",
+        "label": "Purpose Outcome",
+        "type": "text"
+      },
+      {
+        "name": "feeling_keywords",
+        "label": "Feeling Keywords",
+        "type": "array",
+        "spec": {
+          "type": "text"
+        }
+      }
+    ]
+  },
+  {
+    "name": "flags",
+    "label": "Flags",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "name": "priority",
+          "label": "priority",
+          "type": "text"
+        },
+        {
+          "name": "severity",
+          "label": "severity",
+          "type": "text"
+        },
+        {
+          "name": "explanation",
+          "label": "Explanation",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "label": "Evidence",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "analysis_state",
+    "label": "analysis_state",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "flags",
+        "label": "flags",
+        "type": "text"
+      },
+      {
+        "name": "caller_experience",
+        "label": "caller_experience",
+        "type": "text"
+      }
+    ]
+  }
+]

@@ -1,0 +1,160 @@
+{
+  "fileVersion": 1,
+  "generalCodeFiles": {
+    "base": "base.iml.json",
+    "common": "common.iml.json",
+    "groups": null,
+    "readme": "README.md"
+  },
+  "components": {
+    "connection": {
+      "sarj": {
+        "label": "Sarj API Key",
+        "connectionType": "basic",
+        "codeFiles": {
+          "params": "connections/sarj/sarj.params.iml.json",
+          "communication": "connections/sarj/sarj.communication.iml.json",
+          "common": "connections/sarj/sarj.common.iml.json"
+        }
+      }
+    },
+    "endpoint": {},
+    "function": {},
+    "module": {
+      "place_call": {
+        "label": "Place Outbound Call",
+        "description": "Requires calls:write. This can place a billable telephone call. If the result is ambiguous, check recent calls in Sarj by scenario, phone and creation time before retrying. There is no idempotency-key support.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/place_call/place_call.communication.iml.json",
+          "mappableParams": "modules/place_call/place_call.mappable-parameters.iml.json",
+          "interface": "modules/place_call/place_call.interface.iml.json",
+          "samples": "modules/place_call/place_call.samples.iml.json"
+        }
+      },
+      "cancel_call": {
+        "label": "Cancel Scheduled Call",
+        "description": "Cancels a pending scheduled call. Requires calls:write.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/cancel_call/cancel_call.communication.iml.json",
+          "mappableParams": "modules/cancel_call/cancel_call.mappable-parameters.iml.json",
+          "interface": "modules/cancel_call/cancel_call.interface.iml.json",
+          "samples": "modules/cancel_call/cancel_call.samples.iml.json"
+        }
+      },
+      "reschedule_call": {
+        "label": "Reschedule Call",
+        "description": "Moves a pending call to a future time, 10 minutes to 30 days ahead. Requires calls:write.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/reschedule_call/reschedule_call.communication.iml.json",
+          "mappableParams": "modules/reschedule_call/reschedule_call.mappable-parameters.iml.json",
+          "interface": "modules/reschedule_call/reschedule_call.interface.iml.json",
+          "samples": "modules/reschedule_call/reschedule_call.samples.iml.json"
+        }
+      },
+      "get_call": {
+        "label": "Get Call",
+        "description": "Gets a call by UUID. Reports can remain unavailable after completion.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/get_call/get_call.communication.iml.json",
+          "mappableParams": "modules/get_call/get_call.mappable-parameters.iml.json",
+          "interface": "modules/get_call/get_call.interface.iml.json",
+          "samples": "modules/get_call/get_call.samples.iml.json"
+        }
+      },
+      "get_transcript": {
+        "label": "Get Transcript",
+        "description": "Gets available turns for a call. An empty transcript may still be processing.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/get_transcript/get_transcript.communication.iml.json",
+          "mappableParams": "modules/get_transcript/get_transcript.mappable-parameters.iml.json",
+          "interface": "modules/get_transcript/get_transcript.interface.iml.json",
+          "samples": "modules/get_transcript/get_transcript.samples.iml.json"
+        }
+      },
+      "get_analysis": {
+        "label": "Get Call Analysis",
+        "description": "Gets available analysis. Pending and absent values stay unavailable.",
+        "moduleType": "action",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/get_analysis/get_analysis.communication.iml.json",
+          "mappableParams": "modules/get_analysis/get_analysis.mappable-parameters.iml.json",
+          "interface": "modules/get_analysis/get_analysis.interface.iml.json",
+          "samples": "modules/get_analysis/get_analysis.samples.iml.json"
+        }
+      },
+      "find_calls": {
+        "label": "Find Calls",
+        "description": "Finds calls with optional filters and a pagination cursor.",
+        "moduleType": "search",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/find_calls/find_calls.communication.iml.json",
+          "mappableParams": "modules/find_calls/find_calls.mappable-parameters.iml.json",
+          "interface": "modules/find_calls/find_calls.interface.iml.json",
+          "samples": "modules/find_calls/find_calls.samples.iml.json"
+        }
+      },
+      "call_completed": {
+        "label": "New Call Completed",
+        "description": "Triggers when a call reaches a final status, including failed or cancelled calls. Polls a bounded recent-call window.",
+        "moduleType": "trigger",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/call_completed/call_completed.communication.iml.json",
+          "staticParams": "modules/call_completed/call_completed.static-parameters.iml.json",
+          "interface": "modules/call_completed/call_completed.interface.iml.json",
+          "samples": "modules/call_completed/call_completed.samples.iml.json",
+          "epoch": "modules/call_completed/call_completed.epoch.iml.json"
+        }
+      },
+      "report_ready": {
+        "label": "Call Report Ready",
+        "description": "Triggers when a completed call has a generated report. Missing or failed analysis does not trigger. Polls a bounded recent-call window.",
+        "moduleType": "trigger",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/report_ready/report_ready.communication.iml.json",
+          "staticParams": "modules/report_ready/report_ready.static-parameters.iml.json",
+          "interface": "modules/report_ready/report_ready.interface.iml.json",
+          "samples": "modules/report_ready/report_ready.samples.iml.json",
+          "epoch": "modules/report_ready/report_ready.epoch.iml.json"
+        }
+      },
+      "api_call": {
+        "label": "Make an API Call",
+        "description": "Sends a custom API call to Sarj. Reconcile any ambiguous POST /calls result before retrying.",
+        "moduleType": "universal",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "modules/api_call/api_call.communication.iml.json",
+          "mappableParams": "modules/api_call/api_call.mappable-parameters.iml.json",
+          "interface": "modules/api_call/api_call.interface.iml.json",
+          "samples": "modules/api_call/api_call.samples.iml.json"
+        }
+      }
+    },
+    "rpc": {
+      "listScenarios": {
+        "label": "List Scenarios",
+        "connection": "sarj",
+        "codeFiles": {
+          "communication": "rpcs/listScenarios/listScenarios.communication.iml.json",
+          "params": "rpcs/listScenarios/listScenarios.parameters.iml.json"
+        }
+      }
+    },
+    "webhook": {}
+  },
+  "origins": []
+}

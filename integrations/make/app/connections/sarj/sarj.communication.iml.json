@@ -1,0 +1,28 @@
+{
+  "url": "https://platform-api.sarj.ai/api/v1/calls",
+  "method": "GET",
+  "qs": {
+    "limit": 1
+  },
+  "followRedirects": false,
+  "followAllRedirects": false,
+  "headers": {
+    "authorization": "Bearer {{parameters.apiKey}}",
+    "Accept": "application/json"
+  },
+  "response": {
+    "valid": "{{statusCode == 200 && body.data.calls != null}}",
+    "error": {
+      "message": "{{ifempty(get(common.errors; body.error.type); \"Sarj could not complete the request. Check its request ID in Sarj.\")}}",
+      "type": "RuntimeError"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.headers.Authorization",
+      "request.body",
+      "response.body"
+    ]
+  }
+}

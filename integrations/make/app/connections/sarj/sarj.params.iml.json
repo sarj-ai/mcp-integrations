@@ -1,0 +1,10 @@
+[
+  {
+    "name": "apiKey",
+    "type": "password",
+    "label": "API Key",
+    "required": true,
+    "editable": true,
+    "help": "From https://platform.sarj.ai/api-keys. Calls: calls:read; call actions: calls:write; scenario dropdown: scenarios:read. Use only needed scopes."
+  }
+]

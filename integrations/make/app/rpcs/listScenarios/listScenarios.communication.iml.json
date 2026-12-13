@@ -1,0 +1,21 @@
+{
+  "url": "/scenarios",
+  "method": "GET",
+  "qs": {
+    "limit": 100
+  },
+  "response": {
+    "limit": 1000,
+    "iterate": "{{body.data.scenarios}}",
+    "output": {
+      "label": "{{item.name}}",
+      "value": "{{item.id}}"
+    }
+  },
+  "pagination": {
+    "qs": {
+      "cursor": "{{body.data.next_cursor}}"
+    },
+    "condition": "{{body.data.next_cursor != null && pagination.page <= 10}}"
+  }
+}

@@ -1,0 +1,5 @@
+packages/connector-core/src/api-types.ts linguist-generated=true
+packages/connector-core/contracts/*.json linguist-generated=true
+integrations/zapier/lib/core/*.js linguist-generated=true
+integrations/make/app/** linguist-generated=true
+integrations/make/schemas/*.json linguist-vendored=true

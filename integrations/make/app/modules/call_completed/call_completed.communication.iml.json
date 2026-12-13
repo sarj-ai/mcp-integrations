@@ -1,0 +1,34 @@
+{
+  "url": "/calls",
+  "method": "GET",
+  "qs": {
+    "limit": 100
+  },
+  "response": {
+    "limit": "{{parameters.limit}}",
+    "iterate": {
+      "container": "{{body.data.calls}}",
+      "condition": "{{(item.status == \"cancelled\" || item.status == \"completed\" || item.status == \"expired\" || item.status == \"failed\" || item.status == \"max_duration_reached\" || item.status == \"timeout\" || item.status == \"user_rejected\" || item.status == \"voicemail\") && item.ended_at != null}}"
+    },
+    "output": {
+      "id": "{{item.id}}",
+      "created_at": "{{parseDate(item.created_at)}}",
+      "status": "{{item.status}}",
+      "duration": "{{item.duration}}",
+      "outcome": "{{item.outcome}}",
+      "call_url": "https://platform.sarj.ai/calls?callId={{item.id}}"
+    },
+    "trigger": {
+      "id": "{{item.id}}",
+      "date": "{{parseDate(item.ended_at)}}",
+      "type": "date",
+      "order": "unordered"
+    }
+  },
+  "pagination": {
+    "qs": {
+      "cursor": "{{body.data.next_cursor}}"
+    },
+    "condition": "{{body.data.next_cursor != null && pagination.page <= 3}}"
+  }
+}

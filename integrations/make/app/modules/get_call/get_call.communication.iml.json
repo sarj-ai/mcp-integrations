@@ -1,0 +1,7 @@
+{
+  "url": "/calls/{{encodeURL(parameters.call_id)}}",
+  "method": "GET",
+  "response": {
+    "output": "{{body.data}}"
+  }
+}

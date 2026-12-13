@@ -1,0 +1,42 @@
+[
+  {
+    "name": "call_id",
+    "label": "Call Id",
+    "type": "text"
+  },
+  {
+    "name": "started_at",
+    "label": "Started At",
+    "type": "date"
+  },
+  {
+    "name": "turns",
+    "label": "Turns",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "role",
+          "label": "Role",
+          "type": "text"
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "type": "text"
+        },
+        {
+          "name": "timestamp",
+          "label": "Timestamp",
+          "type": "date"
+        },
+        {
+          "name": "offset_ms",
+          "label": "Offset Ms",
+          "type": "number"
+        }
+      ]
+    }
+  }
+]

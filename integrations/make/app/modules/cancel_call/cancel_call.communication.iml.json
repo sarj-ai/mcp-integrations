@@ -1,0 +1,12 @@
+{
+  "url": "/calls/{{encodeURL(parameters.call_id)}}/cancel",
+  "method": "POST",
+  "response": {
+    "output": "{{body.data}}",
+    "error": {
+      "message": "{{ifempty(get(common.errors; body.error.type); \"Sarj could not complete the request. Check its request ID in Sarj.\")}}",
+      "type": "RuntimeError"
+    }
+  },
+  "body": {}
+}

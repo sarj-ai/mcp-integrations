@@ -1,0 +1,84 @@
+[
+  {
+    "name": "path",
+    "label": "API Path",
+    "type": "text",
+    "required": true,
+    "help": "Relative to https://platform-api.sarj.ai, e.g. /api/v1/calls. No host, query string or traversal. Use Query for query parameters.",
+    "validate": {
+      "pattern": "^/api/v[0-9]+/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$"
+    }
+  },
+  {
+    "name": "method",
+    "label": "Method",
+    "type": "select",
+    "required": true,
+    "default": "GET",
+    "options": [
+      {
+        "value": "GET",
+        "label": "GET"
+      },
+      {
+        "value": "POST",
+        "label": "POST"
+      },
+      {
+        "value": "PUT",
+        "label": "PUT"
+      },
+      {
+        "value": "PATCH",
+        "label": "PATCH"
+      },
+      {
+        "value": "DELETE",
+        "label": "DELETE"
+      }
+    ]
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "type": "array",
+    "help": "Optional nonsecret headers. Authorization is supplied by the connection.",
+    "spec": [
+      {
+        "name": "key",
+        "type": "text",
+        "label": "Key",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "text",
+        "label": "Value"
+      }
+    ]
+  },
+  {
+    "name": "query",
+    "label": "Query",
+    "type": "array",
+    "spec": [
+      {
+        "name": "key",
+        "type": "text",
+        "label": "Key",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "text",
+        "label": "Value"
+      }
+    ]
+  },
+  {
+    "name": "body",
+    "label": "Body",
+    "type": "text",
+    "help": "Optional JSON body. Never put credentials here."
+  }
+]

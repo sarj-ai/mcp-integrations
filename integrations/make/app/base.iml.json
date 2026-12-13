@@ -1,0 +1,29 @@
+{
+  "baseUrl": "https://platform-api.sarj.ai/api/v1",
+  "followRedirects": false,
+  "followAllRedirects": false,
+  "timeout": 12000,
+  "headers": {
+    "authorization": "Bearer {{connection.apiKey}}",
+    "Accept": "application/json"
+  },
+  "response": {
+    "valid": "{{statusCode >= 200 && statusCode < 300}}",
+    "error": {
+      "401": {
+        "type": "InvalidAccessTokenError",
+        "message": "Sarj rejected the key. Reconnect with a valid, unexpired key."
+      },
+      "message": "{{ifempty(get(common.errors; body.error.type); \"Sarj could not complete the request. Check its request ID in Sarj.\")}}",
+      "type": "RuntimeError"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.headers.Authorization",
+      "request.body",
+      "response.body"
+    ]
+  }
+}
