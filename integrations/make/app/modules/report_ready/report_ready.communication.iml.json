@@ -1,0 +1,52 @@
+[
+  {
+    "url": "/calls",
+    "method": "GET",
+    "qs": {
+      "limit": 20
+    },
+    "response": {
+      "temp": {
+        "callIds": "{{map(body.data.calls; \"id\")}}",
+        "index": 1,
+        "reports": []
+      }
+    }
+  },
+  {
+    "condition": "{{length(temp.callIds) > 0}}",
+    "url": "/calls/{{get(temp.callIds; temp.index)}}",
+    "method": "GET",
+    "response": {
+      "temp": {
+        "index": "{{temp.index + 1}}",
+        "reports": "{{if(body.data.report != null; add(temp.reports; body.data); temp.reports)}}"
+      }
+    },
+    "repeat": {
+      "condition": "{{temp.index <= length(temp.callIds)}}",
+      "delay": 0,
+      "limit": 20
+    }
+  },
+  {
+    "response": {
+      "limit": "{{parameters.limit}}",
+      "iterate": "{{temp.reports}}",
+      "output": {
+        "id": "{{item.id}}",
+        "created_at": "{{parseDate(item.created_at)}}",
+        "status": "{{item.status}}",
+        "duration": "{{item.duration}}",
+        "outcome": "{{item.outcome}}",
+        "call_url": "https://platform.sarj.ai/calls?callId={{item.id}}"
+      },
+      "trigger": {
+        "id": "{{item.id}}",
+        "date": "{{parseDate(item.report.generated_at)}}",
+        "type": "date",
+        "order": "unordered"
+      }
+    }
+  }
+]

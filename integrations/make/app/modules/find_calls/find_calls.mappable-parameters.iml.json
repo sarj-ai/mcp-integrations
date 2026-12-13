@@ -1,0 +1,112 @@
+[
+  {
+    "name": "scenario_id",
+    "label": "Scenario",
+    "type": "select",
+    "required": false,
+    "help": "Choose an active scenario. Dropdown requires scenarios:read and Reads admission; a known UUID can be entered manually.",
+    "options": "rpc://listScenarios"
+  },
+  {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "required": false,
+    "help": "Optional call-status filter.",
+    "options": [
+      {
+        "value": "queued",
+        "label": "queued"
+      },
+      {
+        "value": "in_progress",
+        "label": "in_progress"
+      },
+      {
+        "value": "transferring",
+        "label": "transferring"
+      },
+      {
+        "value": "transferred",
+        "label": "transferred"
+      },
+      {
+        "value": "completed",
+        "label": "completed"
+      },
+      {
+        "value": "timeout",
+        "label": "timeout"
+      },
+      {
+        "value": "user_rejected",
+        "label": "user_rejected"
+      },
+      {
+        "value": "max_duration_reached",
+        "label": "max_duration_reached"
+      },
+      {
+        "value": "failed",
+        "label": "failed"
+      },
+      {
+        "value": "ringing",
+        "label": "ringing"
+      },
+      {
+        "value": "voicemail",
+        "label": "voicemail"
+      },
+      {
+        "value": "dialing",
+        "label": "dialing"
+      },
+      {
+        "value": "cancelled",
+        "label": "cancelled"
+      },
+      {
+        "value": "expired",
+        "label": "expired"
+      },
+      {
+        "value": "scheduled",
+        "label": "scheduled"
+      }
+    ]
+  },
+  {
+    "name": "created_from",
+    "label": "Created From",
+    "type": "date",
+    "required": false,
+    "help": "Inclusive ISO 8601 timestamp with timezone."
+  },
+  {
+    "name": "created_to",
+    "label": "Created To",
+    "type": "date",
+    "required": false,
+    "help": "Exclusive ISO 8601 timestamp with timezone."
+  },
+  {
+    "name": "limit",
+    "label": "Limit",
+    "type": "uinteger",
+    "required": false,
+    "help": "Between 1 and 100 records per page.",
+    "default": 100,
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
+  },
+  {
+    "name": "cursor",
+    "label": "Cursor",
+    "type": "text",
+    "required": false,
+    "help": "Use next_cursor from the previous result."
+  }
+]

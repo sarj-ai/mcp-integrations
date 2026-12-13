@@ -1,0 +1,23 @@
+{
+  "url": "https://platform-api.sarj.ai{{parameters.path}}",
+  "method": "{{parameters.method}}",
+  "qs": {
+    "{{...}}": "{{toCollection(parameters.query; \"key\"; \"value\")}}"
+  },
+  "headers": {
+    "{{...}}": "{{toCollection(parameters.headers; \"key\"; \"value\")}}"
+  },
+  "type": "json",
+  "body": "{{if(parameters.body; parseJSON(parameters.body); null)}}",
+  "response": {
+    "output": {
+      "statusCode": "{{statusCode}}",
+      "body": "{{body}}",
+      "headers": "{{headers}}"
+    },
+    "error": {
+      "message": "Sarj could not complete this API call. A POST /calls may have succeeded; reconcile in Sarj before retrying.",
+      "type": "RuntimeError"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "url": "/calls",
+  "method": "GET",
+  "response": {
+    "limit": "{{parameters.limit}}",
+    "iterate": "{{body.data.calls}}",
+    "output": {
+      "id": "{{item.id}}",
+      "created_at": "{{parseDate(item.created_at)}}",
+      "status": "{{item.status}}",
+      "duration": "{{item.duration}}",
+      "outcome": "{{item.outcome}}",
+      "call_url": "https://platform.sarj.ai/calls?callId={{item.id}}"
+    }
+  },
+  "qs": {
+    "scenario_id": "{{parameters.scenario_id}}",
+    "status": "{{parameters.status}}",
+    "created_from": "{{if(parameters.created_from; formatDate(parameters.created_from; \"YYYY-MM-DDTHH:mm:ss.SSSZ\"); null)}}",
+    "created_to": "{{if(parameters.created_to; formatDate(parameters.created_to; \"YYYY-MM-DDTHH:mm:ss.SSSZ\"); null)}}",
+    "limit": "{{parameters.limit}}",
+    "cursor": "{{parameters.cursor}}"
+  },
+  "pagination": {
+    "qs": {
+      "cursor": "{{body.data.next_cursor}}"
+    },
+    "condition": "{{body.data.next_cursor != null && body.data.next_cursor != \"\"}}"
+  }
+}

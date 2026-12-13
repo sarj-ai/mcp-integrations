@@ -1,0 +1,7 @@
+test/**
+Makefile
+README.md
+.gitignore
+.env*
+.zapierapprc
+*.zip

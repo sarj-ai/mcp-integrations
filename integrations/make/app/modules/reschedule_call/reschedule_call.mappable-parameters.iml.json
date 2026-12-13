@@ -1,0 +1,19 @@
+[
+  {
+    "name": "call_id",
+    "label": "Call ID",
+    "type": "text",
+    "required": true,
+    "help": "Select a recent call or enter its UUID.",
+    "validate": {
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  },
+  {
+    "name": "scheduled_at",
+    "label": "Scheduled At",
+    "type": "date",
+    "required": true,
+    "help": "Timezone required, 10 minutes to 30 days ahead. Leave blank to dial now. Calling-window rules apply."
+  }
+]

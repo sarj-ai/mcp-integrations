@@ -1,0 +1,8 @@
+{
+  "response": {
+    "output": {
+      "date": "{{now}}",
+      "label": "From now on"
+    }
+  }
+}

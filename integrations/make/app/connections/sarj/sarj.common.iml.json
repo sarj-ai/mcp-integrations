@@ -1,0 +1,33 @@
+{
+  "errors": {
+    "unauthorized": "Sarj rejected the key. Reconnect with a valid, unexpired key.",
+    "forbidden": "Access denied. Check the required scope, organization permissions and capability admission.",
+    "rate_limited": "Sarj rate limit reached. Try again later.",
+    "call_limit_exceeded": "The call limit was reached. Review the call policy before another attempt.",
+    "phone_number_blocked": "The destination is blocked by the call policy.",
+    "scenario_forbidden": "The key cannot access that scenario.",
+    "scenario_not_found": "The scenario was not found.",
+    "call_not_found": "The call was not found.",
+    "not_found": "The requested record was not found.",
+    "call_not_pending": "Only a pending call can be cancelled or rescheduled.",
+    "invalid_schedule_time": "Use a timestamp with timezone between 10 minutes and 30 days ahead.",
+    "validation_error": "Sarj rejected an input. Check the fields against the API documentation.",
+    "outbound_call_failed": "Sarj could not initiate the call. Review its state in the dashboard.",
+    "conflict": "The request conflicts with the current call or organization configuration.",
+    "schedule_config_not_found": "The retry configuration was not found.",
+    "invalid_call_id": "Call or scenario ID must be a UUID.",
+    "invalid_environment": "Reconnect and select a supported Sarj environment.",
+    "invalid_key": "Enter an organization-scoped Sarj API key.",
+    "invalid_phone": "Use a valid E.164 phone number without a national trunk zero.",
+    "invalid_variables": "Variables must be a JSON object.",
+    "invalid_datetime": "Use an ISO 8601 date and time with a timezone and a valid range.",
+    "invalid_limit": "Limit is outside the supported range.",
+    "invalid_cursor": "The pagination cursor is invalid.",
+    "invalid_language": "Select Arabic (ar) or English (en).",
+    "invalid_status": "Select a supported call status.",
+    "invalid_response": "Sarj returned an unexpected response.",
+    "mismatched_call": "Sarj returned data for a different call.",
+    "invalid_webhook": "The webhook event is invalid.",
+    "unsupported_event": "Select call.ended or call.report_generated."
+  }
+}

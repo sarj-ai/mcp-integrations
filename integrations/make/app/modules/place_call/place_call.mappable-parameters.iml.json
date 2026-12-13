@@ -1,0 +1,51 @@
+[
+  {
+    "name": "scenario_id",
+    "label": "Scenario",
+    "type": "select",
+    "required": true,
+    "help": "Choose an active scenario. Dropdown requires scenarios:read and Reads admission; a known UUID can be entered manually.",
+    "options": "rpc://listScenarios"
+  },
+  {
+    "name": "phone_number",
+    "label": "Phone Number",
+    "type": "text",
+    "required": true,
+    "help": "E.164, for example +966512345678. Use a consenting recipient.",
+    "validate": {
+      "pattern": "^\\+[1-9][0-9]{7,14}$"
+    }
+  },
+  {
+    "name": "variables",
+    "label": "Variables",
+    "type": "text",
+    "required": false,
+    "help": "JSON object of scenario variables."
+  },
+  {
+    "name": "language",
+    "label": "Language",
+    "type": "select",
+    "required": false,
+    "help": "Initial call language; Arabic is the API default.",
+    "options": [
+      {
+        "value": "ar",
+        "label": "ar"
+      },
+      {
+        "value": "en",
+        "label": "en"
+      }
+    ]
+  },
+  {
+    "name": "scheduled_at",
+    "label": "Scheduled At",
+    "type": "date",
+    "required": false,
+    "help": "Timezone required, 10 minutes to 30 days ahead. Leave blank to dial now. Calling-window rules apply."
+  }
+]

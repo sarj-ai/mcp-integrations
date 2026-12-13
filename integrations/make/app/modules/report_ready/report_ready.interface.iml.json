@@ -1,0 +1,32 @@
+[
+  {
+    "name": "id",
+    "label": "id",
+    "type": "text"
+  },
+  {
+    "name": "created_at",
+    "label": "created_at",
+    "type": "date"
+  },
+  {
+    "name": "status",
+    "label": "status",
+    "type": "text"
+  },
+  {
+    "name": "duration",
+    "label": "duration",
+    "type": "number"
+  },
+  {
+    "name": "outcome",
+    "label": "outcome",
+    "type": "text"
+  },
+  {
+    "name": "call_url",
+    "label": "call_url",
+    "type": "text"
+  }
+]

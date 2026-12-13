@@ -1,0 +1,37 @@
+[
+  {
+    "name": "id",
+    "label": "Id",
+    "type": "text"
+  },
+  {
+    "name": "status",
+    "label": "status",
+    "type": "text"
+  },
+  {
+    "name": "phone_number",
+    "label": "Phone Number",
+    "type": "text"
+  },
+  {
+    "name": "scenario_id",
+    "label": "Scenario Id",
+    "type": "text"
+  },
+  {
+    "name": "created_at",
+    "label": "Created At",
+    "type": "date"
+  },
+  {
+    "name": "scheduled_at",
+    "label": "Scheduled At",
+    "type": "date"
+  },
+  {
+    "name": "booking_outcome",
+    "label": "Booking Outcome",
+    "type": "text"
+  }
+]

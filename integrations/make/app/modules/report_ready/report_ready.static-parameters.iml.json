@@ -1,0 +1,14 @@
+[
+  {
+    "name": "limit",
+    "label": "Limit",
+    "type": "uinteger",
+    "default": 20,
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 20
+    },
+    "help": "Checks reports on the latest 20 calls. Reports becoming ready outside that window are not detected. Use call.report_generated via a manually configured webhook at higher volume."
+  }
+]

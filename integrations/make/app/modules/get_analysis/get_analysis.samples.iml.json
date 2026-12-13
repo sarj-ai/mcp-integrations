@@ -1,0 +1,13 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "call_id": "00000000-0000-4000-8000-000000000001",
+  "collected_data": null,
+  "outcome": null,
+  "agent_outcome": null,
+  "caller_experience": null,
+  "flags": [],
+  "analysis_state": {
+    "flags": null,
+    "caller_experience": null
+  }
+}

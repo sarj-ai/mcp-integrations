@@ -1,0 +1,21 @@
+# Sarj AI custom app for Make
+
+Local, unregistered private candidate. The owner approved preparing the Technology Partner application, not creating or publishing the app or sending the application. Confirmed target org: **My Organization**, ID **9911913**, US2. No origin, API key, account record or remote app ID is embedded.
+
+Run `make setup`, `make build` and `make check` from the repository root with Node 22. `app/makecomapp.json` follows the official [Make Apps SDK local layout](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/develop-app-in-a-local-workspace-offline). `scripts/generate-make-app.mjs` imports the connector core's operations and pinned API schemas. Never hand-edit generated app files.
+
+The candidate contains 10 modules: two polling triggers, three call actions, four call searches and Make an API Call. The connection tests `GET /calls?limit=1`. The scenario RPC uses cursor pagination (up to 1,000 options). The universal module confines paths to Sarj's API host, supplies auth from the connection and rejects redirects. Password fields and HTTP logs sanitize credentials and bodies. Date inputs and outputs use native Make date conversion.
+
+Local tests validate all files against Make's official SDK schemas and inspect the API path, auth, watermark and relative-path contracts. These do **not** execute IML in Make. Native execution, replay behavior, 40-second module budgets, dropdown mapping and test-scenario logs remain **UNVERIFIED** until a private record and synthetic test are separately approved.
+
+Completion polling scans up to 300 recent records, filters final statuses and uses `ended_at` with ID dedupe, falling back to creation time when no ended time exists. Older terminal records without an ended time, or very late finalization behind the watermark, can be missed. Report polling inspects the latest 20 details, collects records with a report and uses `report.generated_at`, not call creation time. Reports outside that window can be missed. For complete event delivery use the manually configured receiver below.
+
+For instant delivery, use Make's built-in Webhooks > Custom webhook. Paste its URL into Sarj's dashboard Webhooks settings for `call.ended` or `call.report_generated`. If supported at both ends, configure a header credential; no HMAC exists. Acknowledge within five seconds and use a Make Data Store to deduplicate `event_id` before effects (`call_id` for legacy events). There is no subscription API or custom auto-registration module.
+
+Creating an app record requires approval. After approval, create exactly one private Sarj AI custom app in org 9911913 and clone/bind it with the VS Code extension. Transfer the generated code files through the extension or web editor. Leave `origins` empty in committed source; keep developer credentials in the supported credential store. Do not add an `apikeyFile` containing secrets to this repository. No additional API key creation is approved by this handoff.
+
+Before native testing, approve a synthetic test organization, exact permissions, consenting test number and any call charges. Use `calls:read` for authentication/reads, `calls:write` for call actions, `scenarios:read` for the dropdown. Test scheduled creation with a time well ahead, then reschedule and cancel before dialing; this still needs explicit test approval and confirmed call policy. Do not auto-retry an ambiguous create or replay an incomplete create execution. Reconcile in Sarj first.
+
+Native test checklist: connection success/401/403; dropdown across pages; completion only on a final status; report absent then present; stable call-ID dedupe on repeat; scheduled create → reschedule → cancel; all four searches and pagination; universal GET; deliberate API error; webhook duplicate and unauthorized delivery. Use synthetic data throughout and keep scenarios off after the test. Refresh scenario logs immediately before requesting Make review.
+
+[Community Apps terms](https://developers.make.com/custom-apps-documentation/community-apps/terms-and-conditions) require an active Make Partnership Agreement. Invite-only custom access is separate from public review or verification. STT/TTS are omitted because they need separate keys and hosts. Pipedream is deferred by the owner.

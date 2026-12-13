@@ -1,0 +1,14 @@
+[
+  {
+    "name": "limit",
+    "label": "Limit",
+    "type": "uinteger",
+    "default": 100,
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 300
+    },
+    "help": "Scans at most three pages. Uses ended time, falling back to creation time when unavailable. Older terminal records can fall behind the watermark; use a dashboard webhook for complete delivery."
+  }
+]
