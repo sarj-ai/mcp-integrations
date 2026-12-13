@@ -66,9 +66,11 @@ For a native Zendesk webhook, configure `POST https://<your-gateway-host>/webhoo
 ```json
 {
   "ticket_id": {{ticket.id}},
-  "request_id": "ticket-{{ticket.id}}-{{ticket.updated_at}}"
+  "request_id": "ticket-{{ticket.id}}-{{ticket.updated_at_with_timestamp}}"
 }
 ```
+
+Use the [timestamp placeholder](https://support.zendesk.com/hc/en-us/articles/4408886858138-Placeholder-reference-for-business-rules), not `ticket.updated_at`, which is a human-readable date. Updates with the same timestamp share a reference; for an intentionally separate callback, supply a new explicit reference.
 
 Use a deliberate callback-request tag, such as `sarj_callback_requested`, as a trigger condition. Remove that tag in the same trigger's actions so ticket-note updates do not request another call. The gateway also removes it before dialing. Do not attach callbacks to every ticket update.
 
