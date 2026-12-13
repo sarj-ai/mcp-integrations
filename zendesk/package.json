@@ -1,0 +1,15 @@
+{
+  "name": "sarj-zendesk-sidebar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "validate": "npm run build && zcli apps:validate .",
+    "server": "zcli apps:server . --port=4577"
+  },
+  "devDependencies": {
+    "@zendesk/zcli": "2.5.0"
+  }
+}

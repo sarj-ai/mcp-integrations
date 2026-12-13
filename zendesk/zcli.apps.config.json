@@ -1,0 +1,7 @@
+{
+  "app_id": 0,
+  "parameters": {
+    "gateway_host": "gateway.example.invalid",
+    "sidebar_key": "synthetic-local-placeholder"
+  }
+}

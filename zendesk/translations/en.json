@@ -1,0 +1,41 @@
+{
+  "app": {
+    "name": "Sarj AI",
+    "short_description": "Arabic AI voice agents — Najdi/Gulf dialects, Saudi-hosted voice platform",
+    "long_description": "Arabic AI voice agent for Zendesk — Najdi/Gulf dialects, in-Kingdom hosting. Sarj connects Arabic and English voice calls with Zendesk tickets, summaries, internal transcripts and callbacks. Sarj voice hosting is in Saudi Arabia; selected data sent to Zendesk and the gateway is processed in their configured regions. The app is free; a Sarj subscription and call usage may incur separate charges.",
+    "installation_instructions": "Have your administrator configure a tenant gateway, then enter its hostname and secure sidebar key. See https://platform-docs.sarj.ai/integrations/zendesk.",
+    "parameters": {
+      "gateway_host": {
+        "label": "Gateway hostname",
+        "helpText": "Hostname only; no scheme or path."
+      },
+      "sidebar_key": {
+        "label": "Secure sidebar key",
+        "helpText": "Stored securely by Zendesk. Never enter a Sarj API key here."
+      }
+    }
+  },
+  "ui": {
+    "title": "Sarj calls",
+    "callback": "Call back with Sarj",
+    "callbackHint": "Starts an outbound call to this requester using your configured Sarj scenario.",
+    "refresh": "Refresh",
+    "loading": "Loading calls…",
+    "empty": "No Sarj calls received for this requester yet.",
+    "missingPhone": "Add an international phone number to the requester before calling.",
+    "saveTicket": "Save this ticket before using Sarj.",
+    "connectionError": "Your Sarj connection needs attention. Contact your Zendesk administrator.",
+    "summary": "Summary and analysis",
+    "transcript": "Transcript",
+    "recording": "Get recording link",
+    "download": "Open recording",
+    "recordingError": "The recording is unavailable.",
+    "queued": "Callback queued. Waiting for a call ID…",
+    "pending": "Callback is still processing. Refresh to check its status.",
+    "completed": "Callback queued. Call ID:",
+    "failed": "Callback could not be placed. Contact your administrator.",
+    "unknown": "Callback outcome is unknown. Check Sarj before retrying.",
+    "callbackError": "Could not confirm the callback. Refresh to check before retrying.",
+    "historyHint": "Shows calls received by this connection during the last 30 days."
+  }
+}

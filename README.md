@@ -19,7 +19,7 @@ Transcript and analysis availability depends on completion, processing and the f
 
 ## Before connecting
 
-Use an existing Sarj organization account. OAuth access is limited by the approved scopes and your account's organization permissions. These packages request **`calls:read`** only. Sarj's current OAuth connection flow requires an account role that can create API credentials; contact your organization administrator or [Sarj support](https://sarj.ai/contact) if authorization is denied.
+Use an existing Sarj organization account. OAuth access is limited by the approved scopes and your account's organization permissions. The MCP client configurations and AI SDK read tools request **`calls:read`** only. Sarj's current OAuth connection flow requires an account role that can create API credentials; contact your organization administrator or [Sarj support](https://sarj.ai/contact) if authorization is denied.
 
 The production server also advertises call-management tools. Starting, cancelling or rescheduling calls requires `calls:write`; the Cursor and Gemini configurations in this repository do not request that scope. Gemini additionally limits the available tools to the four read tools above. Normal client tool approvals apply.
 
@@ -76,6 +76,10 @@ It exposes the four call-read tools listed above. Supply a `calls:read` credenti
 ## Windmill
 
 The [Windmill integration](integrations/windmill/README.md) includes a secret credential resource and a standalone TypeScript script for four existing REST reads. It supports call filters, pagination cursors and safe errors, with no runtime dependencies. Use your own organization-scoped `calls:read` key; organization/pilot eligibility applies.
+
+## Zendesk Support (private preview)
+
+The [Zendesk sidebar](zendesk/README.md) shows ticket-requester call history in English or Arabic and queues deliberate callbacks through a tenant gateway. It requires `calls:read` and `calls:write` on the gateway, separate server credentials, and an isolated Zendesk connection. See the [setup and data-handling guide](zendesk/docs/setup.md). This is private test source; no public Marketplace installation is available yet.
 
 ## Example requests
 

@@ -1,0 +1,8 @@
+node_modules/**
+test/**
+scripts/**
+docs/**
+package.json
+package-lock.json
+README.md
+zcli.apps.config.json
