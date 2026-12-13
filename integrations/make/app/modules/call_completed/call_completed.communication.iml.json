@@ -8,7 +8,7 @@
     "limit": "{{parameters.limit}}",
     "iterate": {
       "container": "{{body.data.calls}}",
-      "condition": "{{(item.status == \"cancelled\" || item.status == \"completed\" || item.status == \"expired\" || item.status == \"failed\" || item.status == \"max_duration_reached\" || item.status == \"timeout\" || item.status == \"user_rejected\" || item.status == \"voicemail\") && item.ended_at != null}}"
+      "condition": "{{(item.status == \"cancelled\" || item.status == \"completed\" || item.status == \"expired\" || item.status == \"failed\" || item.status == \"max_duration_reached\" || item.status == \"timeout\" || item.status == \"user_rejected\" || item.status == \"voicemail\")}}"
     },
     "output": {
       "id": "{{item.id}}",
@@ -20,7 +20,7 @@
     },
     "trigger": {
       "id": "{{item.id}}",
-      "date": "{{parseDate(item.ended_at)}}",
+      "date": "{{parseDate(ifempty(item.ended_at; item.created_at))}}",
       "type": "date",
       "order": "unordered"
     }

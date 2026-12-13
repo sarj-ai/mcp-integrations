@@ -67,8 +67,9 @@ test("report trigger uses report presence and its generation date, not call crea
     );
   assert.equal(
     completion.response.trigger.date,
-    "{{parseDate(item.ended_at)}}",
+    "{{parseDate(ifempty(item.ended_at; item.created_at))}}",
   );
+  assert.equal(completion.response.iterate.condition.includes("ended_at"), false, "terminal records without an ended time remain eligible");
   assert.ok(completion.pagination.qs.cursor);
 });
 test("write request paths and fields match the current API, with explicit ambiguous-create handling", async () => {

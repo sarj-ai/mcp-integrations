@@ -346,12 +346,12 @@ await module(
       limit: "{{parameters.limit}}",
       iterate: {
         container: "{{body.data.calls}}",
-        condition: `{{(${finalCondition}) && item.ended_at != null}}`,
+        condition: `{{(${finalCondition})}}`,
       },
       output: summary,
       trigger: {
         id: "{{item.id}}",
-        date: "{{parseDate(item.ended_at)}}",
+        date: "{{parseDate(ifempty(item.ended_at; item.created_at))}}",
         type: "date",
         order: "unordered",
       },
@@ -369,7 +369,7 @@ await module(
       default: 100,
       required: true,
       validate: { min: 1, max: 300 },
-      help: "Scans at most three pages. Call ended time is the watermark. Use a dashboard webhook when delayed finalization or higher volume could exceed this window.",
+      help: "Scans at most three pages. Uses ended time, falling back to creation time when unavailable. Older terminal records can fall behind the watermark; use a dashboard webhook for complete delivery.",
     },
   ],
   "trigger",
