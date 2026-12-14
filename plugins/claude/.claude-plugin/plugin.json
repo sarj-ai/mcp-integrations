@@ -1,0 +1,23 @@
+{
+  "name": "sarj-ai",
+  "displayName": "Sarj AI",
+  "version": "1.0.0",
+  "description": "Review Sarj AI call history and manage Arabic voice calls with spoken AI and recording notices.",
+  "author": { "name": "Sarj AI", "url": "https://sarj.ai" },
+  "homepage": "https://sarj.ai",
+  "repository": "https://github.com/sarj-ai/mcp-integrations",
+  "license": "MIT",
+  "keywords": [
+    "sarj",
+    "calls",
+    "call-analytics",
+    "transcripts",
+    "arabic",
+    "mcp"
+  ],
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://platform-docs.sarj.ai/mcp-server",
+  "supportUrl": "https://sarj.ai/contact",
+  "privacyPolicyUrl": "https://sarj.ai/privacy",
+  "termsOfServiceUrl": "https://sarj.ai/terms"
+}

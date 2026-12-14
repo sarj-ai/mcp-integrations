@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sarj-ai": {
+      "type": "http",
+      "url": "https://platform-api.sarj.ai/api/v1/mcp"
+    }
+  }
+}

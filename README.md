@@ -2,7 +2,7 @@
 
 <img src="assets/logo.png" alt="Sarj AI — سرج" width="180" />
 
-Connect [Sarj AI](https://sarj.ai) to Cursor, Antigravity, Gemini CLI, Cline, the Vercel AI SDK and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
+Connect [Sarj AI](https://sarj.ai) to [Claude](plugins/claude/README.md), Cursor, Antigravity, Gemini CLI, Cline, the Vercel AI SDK and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
 
 The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. The MCP client configurations connect directly using Streamable HTTP and OAuth. The AI SDK package uses your own organization-scoped API key or existing bearer token. Setup uses the existing hosted service.
 
