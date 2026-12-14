@@ -9,6 +9,7 @@ paths = [
   "**/dist-test/**",
   "integrations/zapier/.cache/**",
   "integrations/zapier/lib/core/**",
+  "integrations/zapier/index.js",
   "packages/connector-core/src/api-types.ts",
   "packages/connector-core/contracts/**",
   "integrations/make/app/**",
