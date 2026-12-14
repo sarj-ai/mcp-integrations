@@ -10,12 +10,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "node --test test/*.test.cjs",
-    "check:contract": "node ../../scripts/sync-connector-contract.mjs --check"
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test test/*.test.mts",
+    "check:contract": "node --experimental-strip-types ../../scripts/sync-connector-contract.mts --check"
   },
   "devDependencies": {
-    "prettier": "3.10.1",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

@@ -2,7 +2,7 @@
 
 Local, unregistered private candidate. The owner approved preparing the Technology Partner application, not creating or publishing the app or sending the application. Confirmed target org: **My Organization**, ID **9911913**, US2. No origin, API key, account record or remote app ID is embedded.
 
-Run `make setup`, `make build` and `make check` from the repository root with Node 22. `app/makecomapp.json` follows the official [Make Apps SDK local layout](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/develop-app-in-a-local-workspace-offline). `scripts/generate-make-app.mjs` imports the connector core's operations and pinned API schemas. Never hand-edit generated app files.
+Run `make setup`, `make build` and `make check` from the repository root with Node 22. `app/makecomapp.json` follows the official [Make Apps SDK local layout](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/develop-app-in-a-local-workspace-offline). `scripts/generate-make-app.mts` imports the connector core's operations and pinned API schemas. Never hand-edit generated app files.
 
 The candidate contains 10 modules: two polling triggers, three call actions, four call searches and Make an API Call. The connection tests `GET /calls?limit=1`. The scenario RPC uses cursor pagination (up to 1,000 options). The universal module confines paths to Sarj's API host, supplies auth from the connection and rejects redirects. Password fields and HTTP logs sanitize credentials and bodies. Date inputs and outputs use native Make date conversion.
 

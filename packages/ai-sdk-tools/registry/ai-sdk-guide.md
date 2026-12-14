@@ -16,18 +16,18 @@ npm install @sarj-ai/ai-sdk-tools ai
 Keep credentials in your server-side secret store. This application example explicitly reads `SARJ_API_KEY`; the package never reads environment variables itself.
 
 ```ts
-import { generateText, isStepCount } from 'ai';
-import { createSarjTools } from '@sarj-ai/ai-sdk-tools';
+import { createSarjTools } from "@sarj-ai/ai-sdk-tools";
+import { generateText, isStepCount } from "ai";
 
 const apiKey = process.env.SARJ_API_KEY;
-if (!apiKey) throw new Error('Set SARJ_API_KEY to a calls:read credential.');
+if (!apiKey) throw new Error("Set SARJ_API_KEY to a calls:read credential.");
 const sarj = await createSarjTools({ apiKey });
 try {
   const { text } = await generateText({
-    model: 'openai/gpt-5-mini',
+    model: "openai/gpt-5-mini",
     tools: sarj.tools,
     prompt:
-      'List my three most recent calls and summarize their statuses. Omit personal data.',
+      "List my three most recent calls and summarize their statuses. Omit personal data.",
     stopWhen: isStepCount(3),
   });
   // Send text through your application's authorized response path.

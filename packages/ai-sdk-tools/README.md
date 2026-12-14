@@ -29,19 +29,19 @@ npm install @sarj-ai/ai-sdk-tools ai
 Run this code on your server. The application explicitly reads its environment; the package itself never reads environment variables.
 
 ```ts
-import { generateText, isStepCount } from 'ai';
-import { createSarjTools } from '@sarj-ai/ai-sdk-tools';
+import { createSarjTools } from "@sarj-ai/ai-sdk-tools";
+import { generateText, isStepCount } from "ai";
 
 const apiKey = process.env.SARJ_API_KEY;
-if (!apiKey) throw new Error('Set SARJ_API_KEY to a calls:read credential.');
+if (!apiKey) throw new Error("Set SARJ_API_KEY to a calls:read credential.");
 
 const sarj = await createSarjTools({ apiKey });
 try {
   const result = await generateText({
-    model: 'openai/gpt-5-mini', // AI Gateway; configure its credential separately.
+    model: "openai/gpt-5-mini", // AI Gateway; configure its credential separately.
     tools: sarj.tools,
     prompt:
-      'List my three most recent calls and summarize their statuses. Omit personal data.',
+      "List my three most recent calls and summarize their statuses. Omit personal data.",
     stopWhen: isStepCount(3),
   });
   // Return result.text through your application's authorized response path.

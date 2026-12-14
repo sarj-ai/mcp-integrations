@@ -31,9 +31,7 @@
   "paths": {
     "/calls": {
       "get": {
-        "tags": [
-          "Call analytics"
-        ],
+        "tags": ["Call analytics"],
         "summary": "List calls",
         "description": "List this organization's calls, newest first. Use getCallTranscript to read one call. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
         "operationId": "listCalls",
@@ -210,9 +208,7 @@
     },
     "/calls/{call_id}": {
       "get": {
-        "tags": [
-          "Call analytics"
-        ],
+        "tags": ["Call analytics"],
         "summary": "Get a call",
         "description": "Get a call's details and latest outcome. Requires calls:read for the credential's organization.",
         "operationId": "getCall",
@@ -290,9 +286,7 @@
     },
     "/calls/{call_id}/transcript": {
       "get": {
-        "tags": [
-          "Call analytics"
-        ],
+        "tags": ["Call analytics"],
         "summary": "Get a call transcript",
         "description": "Get the turns the agent heard and spoke during a call, with UTC times and call offsets. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
         "operationId": "getCallTranscript",
@@ -379,9 +373,7 @@
     },
     "/calls/{call_id}/analysis": {
       "get": {
-        "tags": [
-          "Call analytics"
-        ],
+        "tags": ["Call analytics"],
         "summary": "Get a call analysis",
         "description": "Get the data a call collected, its outcome, caller experience and quality flags. Fields stay null until post-call analysis finishes. Requires calls:read and organization-enabled call-read access; contact engineering@sarj.ai if unavailable. Processing and feature availability still apply.",
         "operationId": "getCallAnalysis",
@@ -480,10 +472,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "data",
-          "meta"
-        ],
+        "required": ["data", "meta"],
         "title": "ApiResponse[PublicCallDetail]"
       },
       "PublicCallDetail": {
@@ -711,11 +700,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "updated_at"
-        ],
+        "required": ["id", "created_at", "updated_at"],
         "title": "PublicCallDetail"
       },
       "PublicCallReport": {
@@ -733,21 +718,14 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "generated_at",
-          "outcome"
-        ],
+        "required": ["generated_at", "outcome"],
         "title": "PublicCallReport"
       },
       "PublicCallOutcome": {
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "success",
-              "failure",
-              "error"
-            ],
+            "enum": ["success", "failure", "error"],
             "title": "Status",
             "description": "Outcome against scenario criteria; `error` means assessment failed."
           },
@@ -767,11 +745,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "status",
-          "reason",
-          "success_criteria"
-        ],
+        "required": ["status", "reason", "success_criteria"],
         "title": "PublicCallOutcome"
       },
       "PublicSuccessCriteriaResult": {
@@ -794,20 +768,12 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "text",
-          "achieved",
-          "is_primary"
-        ],
+        "required": ["text", "achieved", "is_primary"],
         "title": "PublicSuccessCriteriaResult"
       },
       "Language": {
         "type": "string",
-        "enum": [
-          "en",
-          "ar",
-          "ur"
-        ],
+        "enum": ["en", "ar", "ur"],
         "title": "Language",
         "description": "Language codes in ISO 639-1"
       },
@@ -815,10 +781,7 @@
         "properties": {
           "role": {
             "type": "string",
-            "enum": [
-              "user",
-              "assistant"
-            ],
+            "enum": ["user", "assistant"],
             "title": "Role",
             "description": "Speaker: `user` (customer) or `assistant` (AI)."
           },
@@ -830,18 +793,12 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "role",
-          "content"
-        ],
+        "required": ["role", "content"],
         "title": "PublicTranscriptMessage"
       },
       "PhoneDirection": {
         "type": "string",
-        "enum": [
-          "inbound",
-          "outbound"
-        ],
+        "enum": ["inbound", "outbound"],
         "title": "PhoneDirection"
       },
       "ResponseMeta": {
@@ -954,10 +911,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "error",
-          "meta"
-        ],
+        "required": ["error", "meta"],
         "title": "ErrorResponse",
         "description": "Public API error. Branch on `error.type`; SDKs preserve raw payloads for unknown variants."
       },
@@ -982,11 +936,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "reason",
-          "type"
-        ],
+        "required": ["message", "reason", "type"],
         "title": "OutboundCallFailedPayload"
       },
       "OauthInvalidRedirectUriPayload": {
@@ -1009,11 +959,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "redirect_uri",
-          "type"
-        ],
+        "required": ["message", "redirect_uri", "type"],
         "title": "OauthInvalidRedirectUriPayload"
       },
       "ScenarioForbiddenPayload": {
@@ -1036,11 +982,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "scenario_id",
-          "type"
-        ],
+        "required": ["message", "scenario_id", "type"],
         "title": "ScenarioForbiddenPayload"
       },
       "ScheduleConfigNotFoundPayload": {
@@ -1063,11 +1005,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "schedule_config_id",
-          "type"
-        ],
+        "required": ["message", "schedule_config_id", "type"],
         "title": "ScheduleConfigNotFoundPayload"
       },
       "InvalidScheduleTimePayload": {
@@ -1086,10 +1024,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "InvalidScheduleTimePayload"
       },
       "PhoneNumberBlockedPayload": {
@@ -1113,11 +1048,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "phone_number",
-          "type"
-        ],
+        "required": ["message", "phone_number", "type"],
         "title": "PhoneNumberBlockedPayload"
       },
       "CallNotPendingPayload": {
@@ -1147,11 +1078,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "status",
-          "type"
-        ],
+        "required": ["message", "status", "type"],
         "title": "CallNotPendingPayload"
       },
       "CallLimitExceededPayload": {
@@ -1180,12 +1107,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "phone_number",
-          "call_limit",
-          "type"
-        ],
+        "required": ["message", "phone_number", "call_limit", "type"],
         "title": "CallLimitExceededPayload"
       },
       "UnauthorizedPayload": {
@@ -1204,10 +1126,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "UnauthorizedPayload"
       },
       "InternalErrorPayload": {
@@ -1226,10 +1145,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "InternalErrorPayload"
       },
       "CallNotFoundPayload": {
@@ -1252,11 +1168,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "call_id",
-          "type"
-        ],
+        "required": ["message", "call_id", "type"],
         "title": "CallNotFoundPayload"
       },
       "ConflictPayload": {
@@ -1280,11 +1192,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "code",
-          "type"
-        ],
+        "required": ["message", "code", "type"],
         "title": "ConflictPayload"
       },
       "NotFoundPayload": {
@@ -1303,10 +1211,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "NotFoundPayload"
       },
       "ForbiddenPayload": {
@@ -1325,10 +1230,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "ForbiddenPayload"
       },
       "NoOrganizationPayload": {
@@ -1347,10 +1249,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "type"
-        ],
+        "required": ["message", "type"],
         "title": "NoOrganizationPayload"
       },
       "ScenarioNotFoundPayload": {
@@ -1373,11 +1272,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "scenario_id",
-          "type"
-        ],
+        "required": ["message", "scenario_id", "type"],
         "title": "ScenarioNotFoundPayload"
       },
       "ScenarioInvalidConfigPayload": {
@@ -1400,11 +1295,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "scenario_id",
-          "type"
-        ],
+        "required": ["message", "scenario_id", "type"],
         "title": "ScenarioInvalidConfigPayload"
       },
       "ValidationErrorPayload": {
@@ -1431,11 +1322,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "message",
-          "field_violations",
-          "type"
-        ],
+        "required": ["message", "field_violations", "type"],
         "title": "ValidationErrorPayload"
       },
       "FieldViolation": {
@@ -1453,10 +1340,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "field",
-          "message"
-        ],
+        "required": ["field", "message"],
         "title": "FieldViolation"
       },
       "CallTranscriptResponse": {
@@ -1470,10 +1354,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "data",
-          "meta"
-        ],
+        "required": ["data", "meta"],
         "title": "CallTranscriptResponse"
       },
       "CallTranscriptData": {
@@ -1505,21 +1386,14 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "call_id",
-          "started_at",
-          "turns"
-        ],
+        "required": ["call_id", "started_at", "turns"],
         "title": "CallTranscriptData"
       },
       "CallTranscriptTurn": {
         "properties": {
           "role": {
             "type": "string",
-            "enum": [
-              "user",
-              "assistant"
-            ],
+            "enum": ["user", "assistant"],
             "title": "Role"
           },
           "text": {
@@ -1554,12 +1428,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "role",
-          "text",
-          "timestamp",
-          "offset_ms"
-        ],
+        "required": ["role", "text", "timestamp", "offset_ms"],
         "title": "CallTranscriptTurn"
       },
       "CallStatus": {
@@ -1594,10 +1463,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "data",
-          "meta"
-        ],
+        "required": ["data", "meta"],
         "title": "CallAnalysisResponse"
       },
       "CallAnalysisData": {
@@ -1700,31 +1566,17 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "name",
-          "priority",
-          "severity",
-          "explanation",
-          "evidence"
-        ],
+        "required": ["name", "priority", "severity", "explanation", "evidence"],
         "title": "CallAnalysisFlag"
       },
       "DetectionSeverity": {
         "type": "string",
-        "enum": [
-          "mild",
-          "moderate",
-          "severe"
-        ],
+        "enum": ["mild", "moderate", "severe"],
         "title": "DetectionSeverity"
       },
       "FlagPriority": {
         "type": "string",
-        "enum": [
-          "low",
-          "medium",
-          "high"
-        ],
+        "enum": ["low", "medium", "high"],
         "title": "FlagPriority"
       },
       "CallAnalysisCallerExperience": {
@@ -1776,12 +1628,7 @@
       },
       "CallerSentiment": {
         "type": "string",
-        "enum": [
-          "positive",
-          "neutral",
-          "frustrated",
-          "angry"
-        ],
+        "enum": ["positive", "neutral", "frustrated", "angry"],
         "title": "CallerSentiment"
       },
       "CallAnalysisState": {
@@ -1811,10 +1658,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "flags",
-          "caller_experience"
-        ],
+        "required": ["flags", "caller_experience"],
         "title": "CallAnalysisState"
       },
       "FlagsState": {
@@ -1832,12 +1676,7 @@
       },
       "ExperienceState": {
         "type": "string",
-        "enum": [
-          "pending",
-          "assessed",
-          "insufficient_evidence",
-          "failed"
-        ],
+        "enum": ["pending", "assessed", "insufficient_evidence", "failed"],
         "title": "ExperienceState"
       },
       "JsonValue": {},
@@ -1860,11 +1699,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "status",
-          "reason",
-          "failure_reasons"
-        ],
+        "required": ["status", "reason", "failure_reasons"],
         "title": "CallAnalysisAgentOutcome"
       },
       "AgentFailureReason": {
@@ -1883,11 +1718,7 @@
       },
       "AgentOutcomeStatus": {
         "type": "string",
-        "enum": [
-          "helpful",
-          "not_helpful",
-          "no_answer"
-        ],
+        "enum": ["helpful", "not_helpful", "no_answer"],
         "title": "AgentOutcomeStatus"
       },
       "CallListResponse": {
@@ -1901,10 +1732,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "data",
-          "meta"
-        ],
+        "required": ["data", "meta"],
         "title": "CallListResponse"
       },
       "CallListData": {
@@ -1931,10 +1759,7 @@
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "calls",
-          "next_cursor"
-        ],
+        "required": ["calls", "next_cursor"],
         "title": "CallListData"
       },
       "CallSummary": {
@@ -2044,11 +1869,7 @@
       },
       "CallOutcomeStatus": {
         "type": "string",
-        "enum": [
-          "success",
-          "failure",
-          "error"
-        ],
+        "enum": ["success", "failure", "error"],
         "title": "CallOutcomeStatus"
       }
     },

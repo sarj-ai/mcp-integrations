@@ -1,31 +1,42 @@
-// Local-only fixture. Every value, token, and response in this file is synthetic.
-import { randomUUID } from 'node:crypto';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
+import { hash, timingSafeEqual, randomUUID } from "node:crypto";
+import { once } from "node:events";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
+
 import {
   McpServer,
   WebStandardStreamableHTTPServerTransport,
   type CallToolResult,
-} from '@modelcontextprotocol/server';
-import { z } from 'zod';
+} from "@modelcontextprotocol/server";
+import { z } from "zod";
 
-export const SYNTHETIC_CALL_ID = '11111111-1111-4111-8111-111111111111';
-export const SYNTHETIC_TOKEN = 'synthetic-read-token';
+export const SYNTHETIC_CALL_ID = "11111111-1111-4111-8111-111111111111";
+export const SYNTHETIC_TOKEN = "synthetic-read-token";
 const names = [
-  'listCalls',
-  'getCall',
-  'getCallTranscript',
-  'getCallAnalysis',
-  'startCall',
-];
-
-export interface SyntheticMessage {
-  jsonrpc?: string;
-  id?: number | string;
-  method?: string;
-  params?: { name?: string; arguments?: Record<string, unknown> };
-}
-
+  "listCalls",
+  "getCall",
+  "getCallTranscript",
+  "getCallAnalysis",
+  "startCall",
+] as const;
+type JsonObject = Record<string, unknown>;
+const ArgumentsSchema = z.record(z.string(), z.unknown());
+const MessageSchema = z.looseObject({
+  jsonrpc: z.string().optional(),
+  id: z.union([z.number(), z.string()]).optional(),
+  method: z.string().optional(),
+  params: z
+    .looseObject({
+      name: z.string().optional(),
+      arguments: ArgumentsSchema.optional(),
+    })
+    .optional(),
+});
+const AddressSchema = z.object({ port: z.number().int().min(0).max(65_535) });
+export type SyntheticMessage = z.output<typeof MessageSchema>;
 export interface SyntheticOptions {
   json?: boolean;
   stateless?: boolean;
@@ -36,11 +47,9 @@ export interface SyntheticOptions {
   ) => Response | undefined | Promise<Response | undefined>;
   call?: (
     name: string,
-    args: Record<string, unknown>,
+    args: JsonObject,
   ) => CallToolResult | Promise<CallToolResult>;
 }
-
-/** A real loopback HTTP server using the official MCP server transport. */
 export async function openSyntheticMcp(options: SyntheticOptions = {}) {
   const requests: {
     method: string;
@@ -48,34 +57,71 @@ export async function openSyntheticMcp(options: SyntheticOptions = {}) {
     headers: Headers;
     message: SyntheticMessage;
   }[] = [];
-  const calls: { name: string; args: Record<string, unknown> }[] = [];
+  const calls: { name: string; args: JsonObject }[] = [];
   const sessions = new Map<string, WebStandardStreamableHTTPServerTransport>();
   const servers = new Set<McpServer>();
   const readers = new Set<ReadableStreamDefaultReader<Uint8Array>>();
-  let endpoint = '';
+  let endpoint = "";
+  async function handle(req: IncomingMessage, res: ServerResponse) {
+    const { request, message } = await readRequest(req);
+    requests.push({
+      method: request.method,
+      url: request.url,
+      headers: request.headers,
+      message,
+    });
+    await writeResponse(res, await responseFor(request, message));
+  }
+
+  async function responseFor(
+    request: Request,
+    message: SyntheticMessage,
+  ): Promise<Response> {
+    const override = await options.respond?.(request, message);
+    if (override !== undefined) return override;
+    const authorized = (options.tokens ?? [SYNTHETIC_TOKEN]).some((token) =>
+      timingSafeEqual(
+        hash("sha256", request.headers.get("authorization") ?? "", "buffer"),
+        hash("sha256", `Bearer ${token}`, "buffer"),
+      ),
+    );
+    if (!authorized)
+      return new Response("Synthetic authentication denied.", {
+        status: 401,
+        headers: { "www-authenticate": 'Bearer realm="synthetic"' },
+      });
+    const sessionId = request.headers.get("mcp-session-id");
+    const transport =
+      message.method === "initialize" || options.stateless
+        ? await createSession()
+        : sessionId === null
+          ? undefined
+          : sessions.get(sessionId);
+    return transport === undefined
+      ? new Response("Synthetic session not found.", { status: 404 })
+      : transport.handleRequest(request);
+  }
 
   async function createSession() {
     const server = new McpServer(
-      { name: 'synthetic-sarj', version: '0.0.0' },
-      {
-        supportedProtocolVersions: ['2025-11-25'],
-      },
+      { name: "synthetic-sarj", version: "0.0.0" },
+      { supportedProtocolVersions: ["2025-11-25"] },
     );
     for (const name of names) {
       server.registerTool(
         name,
-        { inputSchema: z.record(z.string(), z.unknown()) },
+        { inputSchema: ArgumentsSchema },
         async (args) => {
           calls.push({ name, args });
           return options.call
             ? options.call(name, args)
             : {
-                content: [{ type: 'text', text: 'Synthetic MCP result.' }],
+                content: [{ type: "text", text: "Synthetic MCP result." }],
                 structuredContent:
-                  name === 'listCalls'
+                  name === "listCalls"
                     ? {
-                        calls: [{ id: SYNTHETIC_CALL_ID, status: 'completed' }],
-                        next_cursor: null,
+                        calls: [{ id: SYNTHETIC_CALL_ID, status: "completed" }],
+                        "next_cursor": null,
                       }
                     : { id: SYNTHETIC_CALL_ID, synthetic: true, tool: name },
               };
@@ -84,7 +130,7 @@ export async function openSyntheticMcp(options: SyntheticOptions = {}) {
     }
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: options.json ?? true,
-      sessionIdGenerator: options.stateless ? undefined : () => randomUUID(),
+      sessionIdGenerator: options.stateless ? undefined : randomUUID,
       onsessioninitialized: (id) => {
         sessions.set(id, transport);
       },
@@ -95,98 +141,86 @@ export async function openSyntheticMcp(options: SyntheticOptions = {}) {
     return transport;
   }
 
-  const http = createServer(async (req, res) => {
-    try {
-      const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(Buffer.from(chunk));
-      const body = Buffer.concat(chunks);
-      const headers = new Headers();
-      for (const [key, value] of Object.entries(req.headers)) {
-        if (value !== undefined)
-          headers.set(key, Array.isArray(value) ? value.join(', ') : value);
-      }
-      const request = new Request(new URL(req.url ?? '/mcp', endpoint), {
-        method: req.method ?? 'GET',
-        headers,
-        ...(body.length ? { body } : {}),
-      });
-      const message: SyntheticMessage = body.length
-        ? JSON.parse(body.toString())
-        : {};
-      requests.push({
-        method: request.method,
-        url: request.url,
-        headers,
-        message,
-      });
+  async function readRequest(req: IncomingMessage) {
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) {
+      const value: unknown = chunk;
+      if (!Buffer.isBuffer(value))
+        throw new TypeError("Unexpected synthetic HTTP chunk.");
+      chunks.push(value);
+    }
+    const body = Buffer.concat(chunks);
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers))
+      if (value !== undefined)
+        headers.set(key, Array.isArray(value) ? value.join(", ") : value);
+    const init: RequestInit = { method: req.method ?? "GET", headers };
+    if (body.length > 0) init.body = body;
+    const request = new Request(new URL(req.url ?? "/mcp", endpoint), init);
+    const message =
+      body.length > 0 ? MessageSchema.parse(JSON.parse(body.toString())) : {};
+    return { request, message };
+  }
 
-      let response = await options.respond?.(request, message);
-      if (
-        !response &&
-        !(options.tokens ?? [SYNTHETIC_TOKEN]).some(
-          (token) => headers.get('authorization') === `Bearer ${token}`,
-        )
-      ) {
-        response = new Response('Synthetic authentication denied.', {
-          status: 401,
-          headers: { 'www-authenticate': 'Bearer realm="synthetic"' },
-        });
-      }
-      if (!response) {
-        const sessionId = headers.get('mcp-session-id');
-        const transport =
-          message.method === 'initialize' || options.stateless
-            ? await createSession()
-            : sessionId
-              ? sessions.get(sessionId)
-              : undefined;
-        response = transport
-          ? await transport.handleRequest(request)
-          : new Response('Synthetic session not found.', { status: 404 });
-      }
-      res.writeHead(response.status, Object.fromEntries(response.headers));
-      if (!response.body) {
-        res.end();
-        return;
-      }
-      const reader = response.body.getReader();
-      readers.add(reader);
-      res.on('close', () => {
-        void reader.cancel().catch(() => undefined);
-      });
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (!res.write(value)) await once(res, 'drain');
-        }
-      } finally {
-        readers.delete(reader);
-      }
+  async function writeResponse(res: ServerResponse, response: Response) {
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    if (response.body === null) {
       res.end();
-    } catch {
+      return;
+    }
+    const reader = response.body.getReader();
+    readers.add(reader);
+    const cancel = () => {
+      void reader.cancel().catch(() => {
+        readers.delete(reader);
+      });
+    };
+    res.on("close", cancel);
+    try {
+      for (;;) {
+        // eslint-disable-next-line no-await-in-loop -- Read one stream chunk at a time to preserve response backpressure.
+        const part = await reader.read();
+        if (part.done) break;
+        // eslint-disable-next-line no-await-in-loop -- The HTTP response must drain before receiving another chunk.
+        if (!res.write(part.value)) await once(res, "drain");
+      }
+    } finally {
+      res.off("close", cancel);
+      readers.delete(reader);
+      reader.releaseLock();
+    }
+    res.end();
+  }
+  const http = createServer((req, res) => {
+    void handle(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end();
-    }
+    });
   });
-  http.listen(0, '127.0.0.1');
-  await once(http, 'listening');
-  const address = http.address();
-  if (!address || typeof address === 'string')
-    throw new Error('Synthetic server did not bind.');
-  endpoint = `http://127.0.0.1:${address.port}/mcp`;
-
+  http.listen(0, "127.0.0.1");
+  await once(http, "listening");
+  const address = AddressSchema.parse(http.address());
+  endpoint = `http://127.0.0.1:${String(address.port)}/mcp`;
   return {
     endpoint,
     requests,
     calls,
     async close() {
-      await Promise.all(
-        [...readers].map((reader) => reader.cancel().catch(() => undefined)),
-      );
-      await Promise.all([...servers].map((server) => server.close()));
+      for (const reader of readers) {
+        // eslint-disable-next-line no-await-in-loop -- Shutdown cancels each owned response before closing its server transport.
+        await reader.cancel().catch(() => {
+          readers.delete(reader);
+        });
+      }
+      for (const server of servers) {
+        // eslint-disable-next-line no-await-in-loop -- Server sessions close sequentially during fixture shutdown.
+        await server.close();
+      }
       const closing = new Promise<void>((resolve, reject) => {
-        http.close((error) => (error ? reject(error) : resolve()));
+        http.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
       });
       http.closeAllConnections();
       await closing;

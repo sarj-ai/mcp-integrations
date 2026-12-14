@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": [
+    "integrations/windmill/**/*.ts",
+    "integrations/windmill/**/*.mts",
+    "packages/ai-sdk-tools/scripts/**/*.mts",
+    "scripts/**/*.mts",
+    "integrations/make/test/**/*.mts"
+  ]
+}
