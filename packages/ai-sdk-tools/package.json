@@ -45,12 +45,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "test": "tsx --test test/*.test.ts",
     "example": "tsx examples/synthetic.ts",
-    "format:check": "prettier --check .",
+    "format:check": "npm --prefix ../.. run format:check -- packages/ai-sdk-tools",
     "check": "npm run format:check && npm run typecheck && npm test && npm run build && npm run example",
-    "check:package": "node scripts/check-package.mjs",
+    "check:package": "node --experimental-strip-types scripts/check-package.mts",
     "prepack": "npm run build"
   },
   "peerDependencies": {
@@ -64,8 +64,7 @@
   "devDependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "@types/node": "26.6.11",
-    "ai": "7.0.183",
-    "prettier": "3.10.1",
+    "ai": "7.1.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
   }

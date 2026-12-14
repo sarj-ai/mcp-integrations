@@ -14,5 +14,12 @@
   "homepage": "https://platform-docs.sarj.ai/mcp-server",
   "repository": "https://github.com/sarj-ai/mcp-integrations",
   "license": "MIT",
-  "keywords": ["sarj", "calls", "call-analytics", "transcripts", "arabic", "mcp"]
+  "keywords": [
+    "sarj",
+    "calls",
+    "call-analytics",
+    "transcripts",
+    "arabic",
+    "mcp"
+  ]
 }

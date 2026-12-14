@@ -1,0 +1,16 @@
+node_modules/**
+src/**
+test/**
+.vscode-test/**
+*.vsix
+tsconfig*.json
+package-lock.json
+dist/**/*.map
+Makefile
+.gitignore
+
+dist-test/**
+**/*.d.ts
+
+dist/api.js
+dist/session.js

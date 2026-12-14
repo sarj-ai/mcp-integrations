@@ -8,13 +8,7 @@
   "homepage": "https://sarj.ai",
   "cloudEndpoint": "https://platform-api.sarj.ai/api/v1/mcp",
   "icon": "https://raw.githubusercontent.com/sarj-ai/mcp-integrations/main/assets/logo.png",
-  "tags": [
-    "arabic",
-    "voice-ai",
-    "call-analytics",
-    "enterprise",
-    "oauth"
-  ],
+  "tags": ["arabic", "voice-ai", "call-analytics", "enterprise", "oauth"],
   "tools": [
     {
       "name": "listCalls",
@@ -135,18 +129,14 @@
             "type": "string",
             "title": "Phone Number",
             "description": "Phone number to call in E.164 format: + and the country code, with no national trunk 0 (for example +966512345678, not +9660512345678 or 0966512345678). Undialable numbers are rejected with 422.",
-            "examples": [
-              "+966512345678"
-            ]
+            "examples": ["+966512345678"]
           },
           "scenario_id": {
             "type": "string",
             "minLength": 1,
             "title": "Scenario Id",
             "description": "Active scenario UUID from the dashboard.",
-            "examples": [
-              "550e8400-e29b-41d4-a716-446655440000"
-            ]
+            "examples": ["550e8400-e29b-41d4-a716-446655440000"]
           },
           "variables": {
             "additionalProperties": true,
@@ -156,11 +146,7 @@
           },
           "language": {
             "type": "string",
-            "enum": [
-              "en",
-              "ar",
-              "ur"
-            ],
+            "enum": ["en", "ar", "ur"],
             "title": "Language",
             "description": "Call language.",
             "default": "ar"
@@ -189,15 +175,10 @@
             ],
             "title": "Schedule Config Id",
             "description": "Retry policy ID. Omitted: use the scenario's default policy, if configured.",
-            "examples": [
-              "01890000-0000-7000-8000-000000000000"
-            ]
+            "examples": ["01890000-0000-7000-8000-000000000000"]
           }
         },
-        "required": [
-          "phone_number",
-          "scenario_id"
-        ]
+        "required": ["phone_number", "scenario_id"]
       }
     },
     {
@@ -212,9 +193,7 @@
             "description": "Call id (UUID), as returned in the `id` field."
           }
         },
-        "required": [
-          "call_id"
-        ]
+        "required": ["call_id"]
       }
     },
     {
@@ -235,10 +214,7 @@
             "description": "New dial time with timezone, 10 minutes to 30 days ahead."
           }
         },
-        "required": [
-          "call_id",
-          "scheduled_at"
-        ]
+        "required": ["call_id", "scheduled_at"]
       }
     },
     {
@@ -253,9 +229,7 @@
             "description": "Call id (UUID), as returned in the `id` field."
           }
         },
-        "required": [
-          "call_id"
-        ]
+        "required": ["call_id"]
       }
     },
     {
@@ -266,12 +240,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": [
-              "missing",
-              "broken",
-              "confusing",
-              "idea"
-            ],
+            "enum": ["missing", "broken", "confusing", "idea"],
             "title": "McpFeedbackKind"
           },
           "description": {
@@ -297,10 +266,7 @@
             "description": "The tool this feedback is about, if any."
           }
         },
-        "required": [
-          "kind",
-          "description"
-        ]
+        "required": ["kind", "description"]
       }
     },
     {
@@ -315,9 +281,7 @@
             "title": "Call Id"
           }
         },
-        "required": [
-          "call_id"
-        ]
+        "required": ["call_id"]
       }
     },
     {
@@ -332,9 +296,7 @@
             "title": "Call Id"
           }
         },
-        "required": [
-          "call_id"
-        ]
+        "required": ["call_id"]
       }
     }
   ]

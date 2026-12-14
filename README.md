@@ -8,12 +8,12 @@ The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. The MCP 
 
 ## What you can do
 
-| Workflow | MCP tool |
-| --- | --- |
-| Find recent calls or filter by status, scenario and creation date | `listCalls` |
-| Inspect one call's status, duration and recorded outcome | `getCall` |
-| Read the available conversation transcript | `getCallTranscript` |
-| Review available outcomes, caller experience and analysis | `getCallAnalysis` |
+| Workflow                                                          | MCP tool            |
+| ----------------------------------------------------------------- | ------------------- |
+| Find recent calls or filter by status, scenario and creation date | `listCalls`         |
+| Inspect one call's status, duration and recorded outcome          | `getCall`           |
+| Read the available conversation transcript                        | `getCallTranscript` |
+| Review available outcomes, caller experience and analysis         | `getCallAnalysis`   |
 
 Transcript and analysis availability depends on completion, processing and the features enabled for your organization. Missing or pending values remain unavailable.
 
@@ -105,3 +105,7 @@ This repository contains client configuration and documentation. The Sarj hosted
 ## License
 
 Configuration and documentation are provided under the MIT license. Sarj AI's name and logos remain Sarj AI brand assets; the license does not grant trademark rights.
+
+## VS Code Call Explorer
+
+The [Sarj AI Call Explorer](extensions/call-explorer/README.md) browses calls, available transcripts and analysis using a `calls:read` API key stored in VS Code SecretStorage. It includes a native editor test and a standalone VSIX build.

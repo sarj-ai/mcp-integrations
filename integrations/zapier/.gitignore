@@ -3,3 +3,8 @@ build/
 .env*
 .zapierapprc
 *.zip
+
+dist/
+dist-test/
+
+.cache/

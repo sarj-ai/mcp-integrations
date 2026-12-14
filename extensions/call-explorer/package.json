@@ -1,0 +1,153 @@
+{
+  "name": "sarj-call-explorer",
+  "displayName": "Sarj AI Call Explorer",
+  "description": "Inspect Sarj AI calls, available transcripts and post-call analysis from your editor.",
+  "version": "0.1.0",
+  "publisher": "sarj-ai",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "Sarj AI",
+    "call analytics",
+    "Arabic",
+    "voice AI"
+  ],
+  "icon": "assets/logo.png",
+  "main": "./dist/extension.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sarj-ai/mcp-integrations.git",
+    "directory": "extensions/call-explorer"
+  },
+  "homepage": "https://platform-docs.sarj.ai/api-reference/overview",
+  "bugs": {
+    "url": "https://sarj.ai/contact"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "sarj.calls.connect",
+        "title": "Sarj AI: Connect"
+      },
+      {
+        "command": "sarj.calls.disconnect",
+        "title": "Sarj AI: Disconnect"
+      },
+      {
+        "command": "sarj.calls.refresh",
+        "title": "Sarj AI: Browse Calls"
+      },
+      {
+        "command": "sarj.calls.filter",
+        "title": "Sarj AI: Filter Calls"
+      },
+      {
+        "command": "sarj.calls.nextPage",
+        "title": "Sarj AI: Next Page"
+      },
+      {
+        "command": "sarj.calls.inspect",
+        "title": "Sarj AI: Inspect Call"
+      },
+      {
+        "command": "sarj.calls.transcript",
+        "title": "Sarj AI: Open Transcript"
+      },
+      {
+        "command": "sarj.calls.analysis",
+        "title": "Sarj AI: Open Analysis"
+      },
+      {
+        "command": "sarj.calls.openInSarj",
+        "title": "Sarj AI: Open Call in Sarj"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "sarj.calls",
+          "name": "Sarj AI Calls",
+          "icon": "$(call-incoming)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "sarj.calls",
+        "contents": "Inspect calls from your Sarj organization.\n[Connect to Sarj AI](command:sarj.calls.connect)\nRequires an organization-scoped calls:read API key."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sarj.calls.refresh",
+          "when": "view == sarj.calls",
+          "group": "navigation"
+        },
+        {
+          "command": "sarj.calls.filter",
+          "when": "view == sarj.calls"
+        },
+        {
+          "command": "sarj.calls.nextPage",
+          "when": "view == sarj.calls"
+        },
+        {
+          "command": "sarj.calls.disconnect",
+          "when": "view == sarj.calls"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sarj.calls.transcript",
+          "when": "view == sarj.calls && viewItem == sarjCall"
+        },
+        {
+          "command": "sarj.calls.analysis",
+          "when": "view == sarj.calls && viewItem == sarjCall"
+        },
+        {
+          "command": "sarj.calls.openInSarj",
+          "when": "view == sarj.calls && viewItem == sarjCall"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json --emitDeclarationOnly && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --target=node22 --outfile=dist/extension.js",
+    "vscode:prepublish": "npm run build",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.mjs",
+    "test:host": "tsc -p tsconfig.test.json && node --experimental-strip-types test/run-host.mts",
+    "check": "npm test",
+    "package": "vsce package --no-dependencies --out sarj-call-explorer.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.12"
+    }
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

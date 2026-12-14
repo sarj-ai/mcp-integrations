@@ -17,3 +17,7 @@ Triggers export bounded metadata, without phone numbers, transcripts or reports.
 Reuse OFF, unpublished draft Zap **389090370** for the authorized synthetic read smoke test. The previous dev `mcp_capability_disabled` denial remains unresolved; do not rerun that known denial or change admission without an operator-reviewed document and owner approval. The public launch checklist and template drafts are in the workstream handoff, not an assertion that live tests have passed.
 
 [Setup guide](https://platform-docs.sarj.ai/integrations/zapier) (draft) · [Support](https://sarj.ai/contact) · [Privacy](https://sarj.ai/privacy) · [Terms](https://sarj.ai/terms)
+
+## Release validation
+
+Version 1.1.1 retains the full private 1.1.0 feature set with the shared Standards fixes. Run `make package` before publication. Preserve the native build and source ZIP hashes with the source commit. Call creation, cancellation and rescheduling require `calls:write`; the scenario dropdown requires `scenarios:read`. Publishing an integration does not turn on a Zap or authorize live telephone calls.

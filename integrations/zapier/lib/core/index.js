@@ -15,6 +15,8 @@ exports.poll = poll;
 exports.dedupe = dedupe;
 exports.webhookEvent = webhookEvent;
 exports.execute = execute;
+const zod_1 = require("zod");
+const native_transport_1 = require("./clients/native-transport");
 var operations_1 = require("./operations");
 Object.defineProperty(exports, "operations", { enumerable: true, get: function () { return operations_1.operations; } });
 Object.defineProperty(exports, "samples", { enumerable: true, get: function () { return operations_1.samples; } });
@@ -37,7 +39,92 @@ exports.environments = {
         app: "https://preview.platform.sarj.ai",
     },
 };
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REQUEST_TIMEOUT_MS = 12_000;
+const ObjectSchema = zod_1.z.record(zod_1.z.string(), zod_1.z.unknown());
+const TextSchema = zod_1.z.string();
+const CallIdSchema = zod_1.z.uuid().brand();
+const TimestampSchema = zod_1.z.iso.datetime({ offset: true });
+const PhoneSchema = zod_1.z
+    .string()
+    .regex(/^\+[1-9]\d{7,14}$/)
+    .refine((value) => !value.startsWith("+9660"));
+const StatusSchema = zod_1.z.enum([
+    "queued",
+    "in_progress",
+    "transferring",
+    "transferred",
+    "completed",
+    "timeout",
+    "user_rejected",
+    "max_duration_reached",
+    "failed",
+    "ringing",
+    "voicemail",
+    "dialing",
+    "cancelled",
+    "expired",
+    "scheduled",
+]);
+const TerminalStatusSchema = zod_1.z.enum([
+    "cancelled",
+    "completed",
+    "expired",
+    "failed",
+    "max_duration_reached",
+    "timeout",
+    "user_rejected",
+    "voicemail",
+]);
+const QueryValueSchema = zod_1.z.union([zod_1.z.string(), zod_1.z.number(), zod_1.z.boolean()]);
+const EventIdSchema = zod_1.z.string().min(1).max(200).brand();
+const WebhookSchema = zod_1.z.object({
+    "event_type": zod_1.z.enum(["call.ended", "call.report_generated"]),
+    "event_id": EventIdSchema,
+    "call_id": CallIdSchema,
+    "occurred_at": TimestampSchema,
+    data: ObjectSchema,
+});
+const CursorSchema = zod_1.z.string().max(128);
+const ScenarioCursorSchema = zod_1.z.string().max(512);
+const EnvironmentSchema = zod_1.z.enum(["production", "dev", "preview"]);
+const ConfigurationSchema = zod_1.z.object({
+    apiKey: zod_1.z
+        .string()
+        .max(8192)
+        .regex(/^[A-Za-z0-9\-._~+/]+=*$/),
+    environment: EnvironmentSchema.optional(),
+});
+const CallSummarySchema = zod_1.z.looseObject({
+    id: CallIdSchema,
+    "created_at": TimestampSchema,
+    status: StatusSchema.nullish().default(null),
+    duration: zod_1.z.number().nonnegative().nullish().default(null),
+    outcome: zod_1.z.enum(["success", "failure", "error"]).nullish().default(null),
+    "scenario_id": zod_1.z.uuid().nullish().default(null),
+    direction: zod_1.z.enum(["inbound", "outbound"]).nullish().default(null),
+    "started_at": TimestampSchema.nullish().default(null),
+    "ended_at": TimestampSchema.nullish().default(null),
+});
+const CallListSchema = zod_1.z.looseObject({
+    calls: zod_1.z.array(CallSummarySchema).max(100),
+    "next_cursor": CursorSchema.nullish().default(null),
+});
+const DetailSchema = zod_1.z.looseObject({
+    id: CallIdSchema,
+    report: zod_1.z.unknown().optional(),
+});
+const CallPayloadSchema = zod_1.z.looseObject({ id: CallIdSchema });
+const TranscriptSchema = zod_1.z.looseObject({
+    "call_id": CallIdSchema,
+    turns: zod_1.z.array(zod_1.z.unknown()).optional(),
+});
+const AnalysisSchema = zod_1.z.looseObject({ "call_id": CallIdSchema });
+const ScenarioListSchema = zod_1.z.looseObject({
+    scenarios: zod_1.z
+        .array(zod_1.z.looseObject({ id: zod_1.z.uuid(), name: zod_1.z.string() }))
+        .max(100),
+    "next_cursor": ScenarioCursorSchema.nullish().default(null),
+});
 class SarjError extends Error {
     type;
     status;
@@ -49,35 +136,35 @@ class SarjError extends Error {
             ? "Call creation may have succeeded. Reconcile recent calls in Sarj before retrying; an automatic retry can place another call."
             : (operations_2.errors[type]?.en ??
                 "Sarj could not complete the request. Use its request ID when contacting support."));
+        this.name = "SarjError";
         this.type = type;
         this.status = status;
         this.requestId = requestId;
         this.reconcile = reconcile;
         this.retryAfter = retryAfter;
-        this.name = "SarjError";
     }
 }
 exports.SarjError = SarjError;
 function object(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
+    return ObjectSchema.safeParse(value).success;
 }
 function callId(value) {
-    if (typeof value !== "string" || !uuidPattern.test(value))
+    const parsed = CallIdSchema.safeParse(value);
+    if (!parsed.success)
         throw new SarjError("invalid_call_id");
-    return value.toLowerCase();
+    return parsed.data.toLowerCase();
 }
 function timestamp(value) {
-    if (typeof value !== "string" ||
-        !/T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ||
-        !Number.isFinite(Date.parse(value)))
+    const parsed = TimestampSchema.safeParse(value);
+    if (!parsed.success)
         throw new SarjError("invalid_datetime");
-    return value;
+    return parsed.data;
 }
-function integer(value, min, max, fallback) {
+function integer(value, max, fallback) {
     if (value === undefined || value === "")
         return fallback;
     const n = Number(value);
-    if (!Number.isInteger(n) || n < min || n > max)
+    if (!Number.isSafeInteger(n) || n < 1 || n > max)
         throw new SarjError("invalid_limit");
     return n;
 }
@@ -85,154 +172,118 @@ function variables(value) {
     if (value === undefined || value === "")
         return {};
     let parsed = value;
-    if (typeof value === "string") {
+    const text = TextSchema.safeParse(value);
+    if (text.success) {
         try {
-            parsed = JSON.parse(value);
+            parsed = JSON.parse(text.data);
         }
         catch {
             throw new SarjError("invalid_variables");
         }
     }
-    if (!object(parsed))
+    const result = ObjectSchema.safeParse(parsed);
+    if (!result.success)
         throw new SarjError("invalid_variables");
-    return parsed;
+    return result.data;
 }
 function schedule(value, now = Date.now()) {
     const result = timestamp(value);
     const difference = Date.parse(result) - now;
-    if (difference < 600_000 || difference > 30 * 86400_000)
+    if (difference < 600_000 || difference > 30 * 86_400_000)
         throw new SarjError("invalid_schedule_time");
     return result;
 }
 function createInput(input, now = Date.now()) {
-    if (typeof input.phone_number !== "string" ||
-        !/^\+[1-9]\d{7,14}$/.test(input.phone_number) ||
-        input.phone_number.startsWith("+9660"))
+    const phone = PhoneSchema.safeParse(input["phone_number"]);
+    if (!phone.success)
         throw new SarjError("invalid_phone");
     const body = {
-        scenario_id: callId(input.scenario_id),
-        phone_number: input.phone_number,
-        variables: variables(input.variables),
+        "scenario_id": callId(input["scenario_id"]),
+        "phone_number": phone.data,
+        variables: variables(input["variables"]),
     };
-    if (input.language !== undefined && input.language !== "") {
-        if (input.language !== "ar" && input.language !== "en")
+    if (input["language"] !== undefined && input["language"] !== "") {
+        if (input["language"] !== "ar" && input["language"] !== "en")
             throw new SarjError("invalid_language");
-        body.language = input.language;
+        body.language = input["language"];
     }
-    if (input.scheduled_at !== undefined &&
-        input.scheduled_at !== null &&
-        input.scheduled_at !== "")
-        body.scheduled_at = schedule(input.scheduled_at, now);
+    if (input["scheduled_at"] !== undefined &&
+        input["scheduled_at"] !== null &&
+        input["scheduled_at"] !== "")
+        body["scheduled_at"] = schedule(input["scheduled_at"], now);
     return body;
 }
 function listInput(input) {
     const result = {
-        limit: integer(input.limit, 1, 100, 100),
+        limit: integer(input["limit"], 100, 100),
     };
-    if (input.scenario_id)
-        result.scenario_id = callId(input.scenario_id);
-    if (input.status) {
-        if (typeof input.status !== "string" ||
-            ![
-                "queued",
-                "in_progress",
-                "transferring",
-                "transferred",
-                "completed",
-                "timeout",
-                "user_rejected",
-                "max_duration_reached",
-                "failed",
-                "ringing",
-                "voicemail",
-                "dialing",
-                "cancelled",
-                "expired",
-                "scheduled",
-            ].includes(input.status))
+    if (input["scenario_id"] !== undefined && input["scenario_id"] !== "")
+        result["scenario_id"] = callId(input["scenario_id"]);
+    if (input["status"] !== undefined && input["status"] !== "") {
+        const status = StatusSchema.safeParse(input["status"]);
+        if (!status.success)
             throw new SarjError("invalid_status");
-        result.status = input.status;
+        result["status"] = status.data;
     }
     for (const key of ["created_from", "created_to"])
-        if (input[key])
+        if (input[key] !== undefined && input[key] !== "")
             result[key] = timestamp(input[key]);
-    if (input.cursor) {
-        if (typeof input.cursor !== "string" || input.cursor.length > 128)
+    if (input["cursor"] !== undefined && input["cursor"] !== "") {
+        const parsed = CursorSchema.safeParse(input["cursor"]);
+        if (!parsed.success)
             throw new SarjError("invalid_cursor");
-        result.cursor = input.cursor;
+        result["cursor"] = parsed.data;
     }
-    if (result.created_from &&
-        result.created_to &&
-        Date.parse(String(result.created_from)) >=
-            Date.parse(String(result.created_to)))
+    if (result["created_from"] !== undefined &&
+        result["created_to"] !== undefined &&
+        Date.parse(String(result["created_from"])) >=
+            Date.parse(String(result["created_to"])))
         throw new SarjError("invalid_datetime");
     return result;
 }
 function summary(call, environment = "production") {
-    if (!object(call) ||
-        typeof call.created_at !== "string" ||
-        !Number.isFinite(Date.parse(call.created_at)))
+    const parsed = CallSummarySchema.safeParse(call);
+    if (!parsed.success)
         throw new SarjError("invalid_response");
-    const id = callId(call.id);
+    const value = parsed.data;
     return {
-        id,
-        created_at: call.created_at,
-        status: call.status ?? null,
-        duration: call.duration ?? null,
-        outcome: call.outcome ?? null,
-        call_url: `${exports.environments[environment].app}/calls?callId=${id}`,
+        id: value.id,
+        "created_at": value["created_at"],
+        status: value.status,
+        duration: value.duration,
+        outcome: value.outcome,
+        "call_url": `${exports.environments[environment].app}/calls?callId=${value.id}`,
     };
 }
-const nativeTransport = async (request) => {
-    const response = await fetch(request.url, request);
-    let body = null;
-    try {
-        body = await response.json();
-    }
-    catch {
-        /* The client maps malformed JSON without echoing content. */
-    }
-    return {
-        status: response.status,
-        body,
-        retryAfter: response.headers.get("retry-after"),
-    };
-};
 class SarjClient {
     environment;
-    apiKey;
-    transport;
+    #apiKey;
+    #transport;
     constructor(options) {
-        const environment = options.environment ?? "production";
-        if (!Object.hasOwn(exports.environments, environment))
-            throw new SarjError("invalid_environment");
-        if (typeof options.apiKey !== "string" ||
-            !/^[A-Za-z0-9\-._~+/]+=*$/.test(options.apiKey) ||
-            options.apiKey.length > 8192)
-            throw new SarjError("invalid_key");
-        this.environment = environment;
-        this.apiKey = options.apiKey;
-        this.transport = options.transport ?? nativeTransport;
+        const parsed = configuration(options);
+        this.environment = parsed.environment ?? "production";
+        this.#apiKey = parsed.apiKey;
+        this.#transport = options.transport ?? native_transport_1.nativeTransport;
     }
-    async request(path, method = "GET", query = {}, body) {
+    async #request(path, method = "GET", query = {}, body) {
         const url = new URL(exports.environments[this.environment].api + path);
         for (const [key, value] of Object.entries(query))
             if (value !== undefined && value !== null && value !== "")
-                url.searchParams.set(key, String(value));
+                url.searchParams.set(key, QueryValueSchema.parse(value).toString());
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12_000);
+        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         const create = method === "POST" && path === "/calls";
         let response;
         try {
-            response = await this.transport({
+            response = await this.#transport({
                 url: url.href,
                 method,
                 headers: {
-                    Authorization: `Bearer ${this.apiKey}`,
+                    Authorization: `Bearer ${this.#apiKey}`,
                     Accept: "application/json",
-                    ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+                    ...(!(body === undefined) && { "Content-Type": "application/json" }),
                 },
-                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+                ...(!(body === undefined) && { body: JSON.stringify(body) }),
                 signal: controller.signal,
                 redirect: "manual",
             });
@@ -243,16 +294,14 @@ class SarjClient {
         finally {
             clearTimeout(timer);
         }
-        const envelope = object(response.body) ? response.body : {};
-        const meta = object(envelope.meta) ? envelope.meta : {};
-        const requestId = typeof meta.request_id === "string" && uuidPattern.test(meta.request_id)
-            ? meta.request_id
-            : undefined;
+        const envelope = ObjectSchema.safeParse(response.body).data ?? {};
+        const meta = ObjectSchema.safeParse(envelope["meta"]).data ?? {};
+        const requestId = CallIdSchema.safeParse(meta["request_id"]).data;
         if (response.status < 200 || response.status >= 300) {
-            const error = object(envelope.error) ? envelope.error : {};
-            // Only documented types are exposed; messages can contain private phone numbers or provider content.
-            const type = typeof error.type === "string" && Object.hasOwn(operations_2.errors, error.type)
-                ? error.type
+            const error = ObjectSchema.safeParse(envelope["error"]).data ?? {};
+            const type = TextSchema.safeParse(error["type"]).success &&
+                Object.hasOwn(operations_2.errors, TextSchema.parse(error["type"]))
+                ? TextSchema.parse(error["type"])
                 : ({
                     401: "unauthorized",
                     403: "forbidden",
@@ -264,68 +313,74 @@ class SarjClient {
                     response.status === 408 ||
                     (response.status >= 300 && response.status < 400)), integerRetry(response.retryAfter));
         }
-        if (!object(envelope.data))
+        const data = ObjectSchema.safeParse(envelope["data"]);
+        if (!data.success)
             throw new SarjError("invalid_response", response.status, requestId, create);
-        return envelope.data;
+        return data.data;
     }
     async testAuth() {
         await this.listCalls({ limit: 1 });
         return { environment: this.environment };
     }
     async listCalls(input = {}) {
-        const data = await this.request("/calls", "GET", listInput(input));
-        if (!Array.isArray(data.calls) ||
-            !(data.next_cursor === undefined ||
-                data.next_cursor === null ||
-                typeof data.next_cursor === "string"))
+        const data = await this.#request("/calls", "GET", listInput(input));
+        const parsed = CallListSchema.safeParse(data);
+        if (!parsed.success)
             throw new SarjError("invalid_response");
-        data.calls.forEach((call) => summary(call, this.environment));
-        return data;
+        return parsed.data;
     }
     async scenarios(cursor) {
-        if (cursor !== undefined &&
-            (typeof cursor !== "string" || cursor.length > 512))
+        if (cursor !== undefined && !ScenarioCursorSchema.safeParse(cursor).success)
             throw new SarjError("invalid_cursor");
-        const data = await this.request("/scenarios", "GET", {
+        const data = await this.#request("/scenarios", "GET", {
             limit: 100,
             cursor,
         });
-        if (!Array.isArray(data.scenarios) ||
-            data.scenarios.some((s) => !object(s) || typeof s.name !== "string" || !uuidPattern.test(s.id)))
+        const parsed = ScenarioListSchema.safeParse(data);
+        if (!parsed.success)
             throw new SarjError("invalid_response");
-        return data;
+        return parsed.data;
     }
     async getCall(id) {
-        return this.identified(id, "", "id");
+        return this.#identified(id, "", "id", DetailSchema);
     }
     async transcript(id) {
-        return this.identified(id, "/transcript", "call_id");
+        return this.#identified(id, "/transcript", "call_id", TranscriptSchema);
     }
     async analysis(id) {
-        return this.identified(id, "/analysis", "call_id");
+        return this.#identified(id, "/analysis", "call_id", AnalysisSchema);
     }
-    async identified(id, suffix, key) {
-        id = callId(id);
-        const data = await this.request(`/calls/${id}${suffix}`);
-        if (data[key] !== id)
+    async #identified(id, suffix, key, schema) {
+        const selected = callId(id);
+        const data = await this.#request(`/calls/${selected}${suffix}`);
+        if (data[key] !== selected)
             throw new SarjError("mismatched_call");
-        return data;
+        const parsed = schema.safeParse(data);
+        if (!parsed.success)
+            throw new SarjError("invalid_response");
+        return parsed.data;
     }
     async placeCall(input) {
-        const data = await this.request("/calls", "POST", {}, createInput(input));
-        try {
-            callId(data.id);
-        }
-        catch {
+        const data = await this.#request("/calls", "POST", {}, createInput(input));
+        const parsed = CallPayloadSchema.safeParse(data);
+        if (!parsed.success)
             throw new SarjError("invalid_response", 202, undefined, true);
-        }
-        return data;
+        return parsed.data;
     }
     async cancelCall(id) {
-        return this.request(`/calls/${callId(id)}/cancel`, "POST");
+        return this.#identifiedWrite(`/calls/${callId(id)}/cancel`);
     }
     async rescheduleCall(id, input) {
-        return this.request(`/calls/${callId(id)}/reschedule`, "POST", {}, { scheduled_at: schedule(input.scheduled_at) });
+        return this.#identifiedWrite(`/calls/${callId(id)}/reschedule`, {
+            "scheduled_at": schedule(input["scheduled_at"]),
+        });
+    }
+    async #identifiedWrite(path, body) {
+        const data = await this.#request(path, "POST", {}, body);
+        const parsed = CallPayloadSchema.safeParse(data);
+        if (!parsed.success)
+            throw new SarjError("invalid_response");
+        return parsed.data;
     }
 }
 exports.SarjClient = SarjClient;
@@ -339,53 +394,46 @@ function integerRetry(value) {
     return Number.isFinite(delay) && delay > 0 ? Math.min(3600, delay) : 60;
 }
 function isFinal(call) {
-    return operations_2.terminalStatuses.includes(call.status);
+    return TerminalStatusSchema.safeParse(call.status).success;
 }
 function reportReady(call) {
     return call.report != null;
 }
 async function poll(client, kind, options = {}) {
-    const maxPages = integer(options.maxPages, 1, 5, 3);
-    const reportLimit = integer(options.reportLimit, 1, 50, 20);
+    const maxPages = integer(options.maxPages, 5, 3);
+    const reportLimit = integer(options.reportLimit, 50, 20);
     const calls = [];
     const cursors = new Set();
     let cursor;
     let truncated = false;
     for (let page = 0; page < maxPages; page++) {
+        // eslint-disable-next-line no-await-in-loop -- Each page depends on the preceding opaque cursor.
         const result = await client.listCalls(cursor === undefined ? { limit: 100 } : { limit: 100, cursor });
         calls.push(...result.calls);
-        if (!result.next_cursor)
+        if (!result["next_cursor"])
             break;
-        if (cursors.has(result.next_cursor))
+        if (cursors.has(result["next_cursor"]))
             throw new SarjError("invalid_cursor");
-        cursors.add(result.next_cursor);
-        cursor = result.next_cursor;
+        cursors.add(result["next_cursor"]);
+        cursor = result["next_cursor"];
         truncated = page === maxPages - 1;
     }
-    const unique = [
-        ...new Map(calls.map((call) => [call.id, call])).values(),
-    ].filter(isFinal);
+    const unique = [];
+    for (const call of new Map(calls.map((item) => [item.id, item])).values()) {
+        if (isFinal(call))
+            unique.push(call);
+    }
     const items = [];
     if (kind === "completed")
         items.push(...unique.map((call) => summary(call, client.environment)));
     else {
-        // GET /calls omits report; do not infer readiness from final status or an outcome value.
         const candidates = unique.filter((c) => c.status === "completed" || c.status === "max_duration_reached");
         if (candidates.length > reportLimit)
             truncated = true;
-        for (const call of candidates.slice(0, reportLimit)) {
-            try {
-                const detail = await client.getCall(call.id);
-                if (reportReady(detail))
-                    items.push(summary(call, client.environment));
-            }
-            catch (error) {
-                if (!(error instanceof SarjError && error.status === 404))
-                    throw error;
-            }
-        }
+        const reports = await readyReports(client, candidates.slice(0, reportLimit));
+        items.push(...reports);
     }
-    items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    items.sort((a, b) => Date.parse(b["created_at"]) - Date.parse(a["created_at"]));
     return { items, truncated };
 }
 function dedupe(items, seen = [], maximum = 5000) {
@@ -399,27 +447,25 @@ function dedupe(items, seen = [], maximum = 5000) {
     return { items: output, seen: [...ids].slice(-maximum) };
 }
 function webhookEvent(value) {
-    if (!object(value))
+    const selected = WebhookSchema.safeParse(value);
+    if (!selected.success)
         throw new SarjError("invalid_webhook");
-    if (value.event_type !== "call.ended" &&
-        value.event_type !== "call.report_generated")
-        throw new SarjError("unsupported_event");
-    const id = callId(value.call_id);
-    if (typeof value.event_id !== "string" ||
-        !value.event_id ||
-        value.event_id.length > 200 ||
-        !object(value.data))
+    const data = selected.data;
+    const id = callId(data["call_id"]);
+    const eventId = EventIdSchema.safeParse(data["event_id"]);
+    const payload = ObjectSchema.safeParse(data.data);
+    if (!eventId.success || !payload.success)
         throw new SarjError("invalid_webhook");
-    const occurredAt = timestamp(value.occurred_at);
-    if (value.event_type === "call.ended" &&
-        !operations_2.terminalStatuses.includes(value.data.status))
+    const occurredAt = timestamp(data["occurred_at"]);
+    if (data["event_type"] === "call.ended" &&
+        !TerminalStatusSchema.safeParse(payload.data["status"]).success)
         throw new SarjError("invalid_webhook");
     return {
-        id: value.event_id,
-        call_id: id,
-        event_type: value.event_type,
-        occurred_at: occurredAt,
-        data: value.data,
+        id: eventId.data,
+        "call_id": id,
+        "event_type": data["event_type"],
+        "occurred_at": occurredAt,
+        data: payload.data,
     };
 }
 async function execute(client, key, input) {
@@ -427,20 +473,45 @@ async function execute(client, key, input) {
         case "place_call":
             return client.placeCall(createInput(input));
         case "cancel_call":
-            return client.cancelCall(callId(input.call_id));
+            return client.cancelCall(callId(input["call_id"]));
         case "reschedule_call":
-            return client.rescheduleCall(callId(input.call_id), {
-                scheduled_at: schedule(input.scheduled_at),
+            return client.rescheduleCall(callId(input["call_id"]), {
+                "scheduled_at": schedule(input["scheduled_at"]),
             });
         case "get_call":
-            return client.getCall(callId(input.call_id));
+            return client.getCall(callId(input["call_id"]));
         case "get_transcript":
-            return client.transcript(callId(input.call_id));
+            return client.transcript(callId(input["call_id"]));
         case "get_analysis":
-            return client.analysis(callId(input.call_id));
+            return client.analysis(callId(input["call_id"]));
         case "find_calls":
             return client.listCalls(listInput(input));
         default:
             throw new SarjError("invalid_operation");
     }
+}
+function configuration(input) {
+    const parsed = ConfigurationSchema.safeParse(input);
+    if (parsed.success)
+        return parsed.data;
+    const value = ObjectSchema.safeParse(input).data;
+    if (!EnvironmentSchema.safeParse(value?.["environment"] ?? "production").success)
+        throw new SarjError("invalid_environment");
+    throw new SarjError("invalid_key");
+}
+async function readyReports(client, candidates) {
+    const items = [];
+    for (const call of candidates) {
+        try {
+            // eslint-disable-next-line no-await-in-loop -- Read reports sequentially within the bounded per-run API budget.
+            const detail = await client.getCall(call.id);
+            if (reportReady(detail))
+                items.push(summary(call, client.environment));
+        }
+        catch (error) {
+            if (!(error instanceof SarjError && error.status === 404))
+                throw error;
+        }
+    }
+    return items;
 }

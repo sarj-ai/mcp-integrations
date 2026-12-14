@@ -1,0 +1,20 @@
+repository_id = "mcp-integrations"
+components = []
+
+[[javascript.artifacts]]
+path = "integrations/zapier/lib/core/index.js"
+kind = "generated"
+source = "packages/connector-core/src/index.ts"
+reason = "Zapier cloud deployments require a self-contained copy of the typed connector core; make check verifies generator drift and native packaging."
+
+[[javascript.artifacts]]
+path = "integrations/zapier/lib/core/operations.js"
+kind = "generated"
+source = "packages/connector-core/src/operations.ts"
+reason = "Zapier cloud deployments require a self-contained copy of the typed connector core; make check verifies generator drift and native packaging."
+
+[[javascript.artifacts]]
+path = "integrations/zapier/lib/core/clients/native-transport.js"
+kind = "generated"
+source = "packages/connector-core/src/clients/native-transport.ts"
+reason = "Zapier cloud deployments require a self-contained copy of the typed connector core; make check verifies generator drift and native packaging."

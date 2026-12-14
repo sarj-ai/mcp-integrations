@@ -6,7 +6,12 @@
         "clientId": "sarj-mcp-public",
         "scopes": ["calls:read"]
       },
-      "enabledTools": ["listCalls", "getCall", "getCallTranscript", "getCallAnalysis"]
+      "enabledTools": [
+        "listCalls",
+        "getCall",
+        "getCallTranscript",
+        "getCallAnalysis"
+      ]
     }
   }
 }
