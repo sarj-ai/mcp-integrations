@@ -1,6 +1,8 @@
 # Sarj AI custom app for Make
 
-Local, unregistered private candidate. The owner approved preparing the Technology Partner application, not creating or publishing the app or sending the application. Confirmed target org: **My Organization**, ID **9911913**, US2. No origin, API key, account record or remote app ID is embedded.
+Local, unregistered private candidate. The approved private creation attempt in **My Organization**, ID **9911913**, US2, returned HTTP 423: custom-app editing is paused. No origin, API key, account record or remote app ID is embedded.
+
+Checked December 13, 2026: [Make's official status page](https://status.make.com/) says custom-app development is available to paid organizations and selected partners; it remains paused on Free. The target organization is on Free. Obtain partner access or approve a paid plan before retrying creation. An SDK, VS Code extension or different region does not remove this account restriction.
 
 Run `make setup`, `make build` and `make check` from the repository root with Node 22. `app/makecomapp.json` follows the official [Make Apps SDK local layout](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/develop-app-in-a-local-workspace-offline). `scripts/generate-make-app.mts` imports the connector core's operations and pinned API schemas. Never hand-edit generated app files.
 
@@ -12,7 +14,7 @@ Completion polling scans up to 300 recent records, filters final statuses and us
 
 For instant delivery, use Make's built-in Webhooks > Custom webhook. Paste its URL into Sarj's dashboard Webhooks settings for `call.ended` or `call.report_generated`. If supported at both ends, configure a header credential; no HMAC exists. Acknowledge within five seconds and use a Make Data Store to deduplicate `event_id` before effects (`call_id` for legacy events). There is no subscription API or custom auto-registration module.
 
-Creating an app record requires approval. After approval, create exactly one private Sarj AI custom app in org 9911913 and clone/bind it with the VS Code extension. Transfer the generated code files through the extension or web editor. Leave `origins` empty in committed source; keep developer credentials in the supported credential store. Do not add an `apikeyFile` containing secrets to this repository. No additional API key creation is approved by this handoff.
+Private creation is approved; first confirm that custom-app development is available and no duplicate exists. Create exactly one private Sarj AI custom app in org 9911913 and clone/bind it with the VS Code extension. Transfer the generated code files through the extension or web editor. Leave `origins` empty in committed source; keep developer credentials in the supported credential store. Do not add an `apikeyFile` containing secrets to this repository.
 
 Before native testing, approve a synthetic test organization, exact permissions, consenting test number and any call charges. Use `calls:read` for authentication/reads, `calls:write` for call actions, `scenarios:read` for the dropdown. Test scheduled creation with a time well ahead, then reschedule and cancel before dialing; this still needs explicit test approval and confirmed call policy. Do not auto-retry an ambiguous create or replay an incomplete create execution. Reconcile in Sarj first.
 
