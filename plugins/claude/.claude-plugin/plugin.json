@@ -2,7 +2,7 @@
   "name": "sarj-ai",
   "displayName": "Sarj AI",
   "version": "1.0.0",
-  "description": "Review Sarj AI call history and manage Arabic voice calls with spoken AI and recording notices.",
+  "description": "Read-only access to Sarj AI call history, transcripts, and post-call analysis for Arabic voice AI calls.",
   "author": { "name": "Sarj AI", "url": "https://sarj.ai" },
   "homepage": "https://sarj.ai",
   "repository": "https://github.com/sarj-ai/mcp-integrations",
