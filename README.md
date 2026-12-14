@@ -79,7 +79,7 @@ The [Windmill integration](integrations/windmill/README.md) includes a secret cr
 
 ## Zapier and Make
 
-Private connector candidates share [one typed API core](packages/connector-core). [Zapier 1.1.0](integrations/zapier) retains existing private events and adds completion/report triggers, call actions and filtered searches. The [Make custom app](integrations/make) is generated in the official SDK layout and includes a universal API module. These source candidates are not publicly listed; private upload/creation and live tests remain gated. Pipedream is deferred.
+Connector candidates share [one typed API core](packages/connector-core). [Zapier 1.1.2](integrations/zapier) retains existing private events, completion/report triggers, call actions and filtered searches, with production-only authentication for the public-release candidate. Uploaded Zapier 1.1.1 remains private. The [Make custom app](integrations/make) is generated in the official SDK layout and includes a universal API module. These candidates are not publicly listed; provider review and live tests remain gated. Pipedream is deferred.
 
 ## Example requests
 

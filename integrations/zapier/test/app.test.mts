@@ -29,10 +29,14 @@ const call = {
   outcome: null,
 };
 const bundle = ({
-  environment = "dev",
+  environment = "production",
   inputData = {},
 }: { environment?: string; inputData?: Record<string, unknown> } = {}) => ({
-  authData: { apiKey: "SYNTHETIC_CALLS_READ", environment },
+  authData: {
+    apiKey: "SYNTHETIC_CALLS_READ",
+    connectionName: "Synthetic organization",
+    environment,
+  },
   inputData,
 });
 
@@ -43,15 +47,60 @@ test.afterEach(() => {
 });
 test.after(() => nock.enableNetConnect());
 
+await test("public connections use production without requesting an environment or exposing a key in the label", async () => {
+  assert.deepEqual(
+    app.authentication.fields.map((field) => field.key),
+    ["connectionName", "apiKey"],
+  );
+  assert.equal(app.authentication.connectionLabel, "{{connectionName}}");
+  nock("https://platform-api.sarj.ai")
+    .get("/api/v1/calls")
+    .query({ limit: 1 })
+    .reply(200, { data: { calls: [] } });
+  assert.deepEqual(
+    await run(app.authentication.test, {
+      authData: {
+        apiKey: "SYNTHETIC_CALLS_READ",
+        connectionName: "Synthetic organization",
+      },
+      inputData: {},
+    }),
+    { environment: "production" },
+  );
+});
+
+await test("private Dev and Preview connections cannot be reused for public reads or writes", async (t) => {
+  for (const environment of ["dev", "preview"]) {
+    await t.test(`${environment} reads`, async () => {
+      await assert.rejects(
+        run(
+          definition(app.searches, "call").operation.perform,
+          bundle({ environment, inputData: { "call_id": id } }),
+        ),
+        /supported Sarj environment/,
+      );
+    });
+    await t.test(`${environment} writes`, async () => {
+      await assert.rejects(
+        run(
+          definition(app.creates, "place_call").operation.perform,
+          bundle({ environment, inputData: {} }),
+        ),
+        /supported Sarj environment/,
+      );
+    });
+  }
+});
+
 await test("the native authentication test returns no call payload or key", async () => {
-  nock("https://voice-api-dev.sarj.ai", {
+  nock("https://platform-api.sarj.ai", {
     reqheaders: { authorization: "Bearer SYNTHETIC_CALLS_READ" },
   })
     .get("/api/v1/calls")
     .query({ limit: 1 })
     .reply(200, { data: { calls: [call] } });
   assert.deepEqual(await run(app.authentication.test, bundle()), {
-    environment: "dev",
+    environment: "production",
   });
   assert.equal(
     app.authentication.fields.find((field) => field.key === "apiKey")?.type,
@@ -62,12 +111,6 @@ await test("the native authentication test returns no call payload or key", asyn
 await test("polls only the selected environment and exports bounded metadata in reverse creation order", async (t) => {
   for (const [environment, host, dashboard] of [
     ["production", "https://platform-api.sarj.ai", "https://platform.sarj.ai"],
-    ["dev", "https://voice-api-dev.sarj.ai", "https://dev.platform.sarj.ai"],
-    [
-      "preview",
-      "https://voice-api-preview.sarj.ai",
-      "https://preview.platform.sarj.ai",
-    ],
   ] as const) {
     await t.test(`case ${environment}`, async () => {
       nock(host, {
@@ -110,7 +153,7 @@ await test("three native searches read the selected call and preserve pending da
     ["analysis", "/analysis", { "call_id": id, outcome: null, flags: [] }],
   ] as const) {
     await t.test(`case ${key}`, async () => {
-      nock("https://voice-api-dev.sarj.ai")
+      nock("https://platform-api.sarj.ai")
         .get(`/api/v1/calls/${id}${suffix}`)
         .reply(200, { data });
       assert.deepEqual(
@@ -125,7 +168,7 @@ await test("three native searches read the selected call and preserve pending da
 });
 
 await test("a missing call produces an empty search result", async () => {
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get(`/api/v1/calls/${id}`)
     .reply(404, { detail: "not found" });
   assert.deepEqual(
@@ -150,6 +193,8 @@ await test("invalid call IDs and unsupported environments never send credentials
     });
   }
   for (const environment of [
+    "dev",
+    "preview",
     "https://another.example",
     "__proto__",
     "toString",
@@ -166,7 +211,7 @@ await test("invalid call IDs and unsupported environments never send credentials
 await test("authentication, authorization, throttling and server errors remain failures without exposing bodies", async (t) => {
   for (const status of [401, 403, 429, 500]) {
     await t.test(String(status), async () => {
-      nock("https://voice-api-dev.sarj.ai")
+      nock("https://platform-api.sarj.ai")
         .get("/api/v1/calls")
         .query({ limit: 1 })
         .reply(status, "PRIVATE_RESPONSE_CONTENT");
@@ -182,7 +227,7 @@ await test("authentication, authorization, throttling and server errors remain f
 });
 
 await test("redirect responses cannot forward credentials to another host", async () => {
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get("/api/v1/calls")
     .query({ limit: 1 })
     .reply(302, "", { Location: "https://another.example/collect" });
@@ -193,7 +238,7 @@ await test("redirect responses cannot forward credentials to another host", asyn
 });
 
 await test("malformed lists and a mismatched call are refused", async () => {
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get("/api/v1/calls")
     .query({ limit: 100 })
     .reply(200, {
@@ -203,7 +248,7 @@ await test("malformed lists and a mismatched call are refused", async () => {
     run(definition(app.triggers, "new_call").operation.perform, bundle()),
     /UUID|unexpected/,
   );
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get(`/api/v1/calls/${id}`)
     .reply(200, { data: { id: "different" } });
   await assert.rejects(
@@ -218,12 +263,12 @@ await test("malformed lists and a mismatched call are refused", async () => {
 await test("completion and report triggers distinguish creation from final status and report presence", async () => {
   const final = { ...call, status: "completed", outcome: null };
   for (const trigger of ["call_completed", "report_ready"]) {
-    nock("https://voice-api-dev.sarj.ai")
+    nock("https://platform-api.sarj.ai")
       .get("/api/v1/calls")
       .query({ limit: 100 })
       .reply(200, { data: { calls: [call, final], "next_cursor": null } });
     if (trigger === "report_ready")
-      nock("https://voice-api-dev.sarj.ai")
+      nock("https://platform-api.sarj.ai")
         .get(`/api/v1/calls/${id}`)
         .reply(200, { data: { id, report: null } });
     const result = ResultArraySchema.parse(
@@ -245,7 +290,7 @@ await test("all write actions send the shared API inputs and preserve booking re
     "scheduled_at": scheduledAt,
     "booking_outcome": "kept_existing",
   };
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .post("/api/v1/calls", {
       "scenario_id": scenarioId,
       "phone_number": created["phone_number"],
@@ -267,7 +312,7 @@ await test("all write actions send the shared API inputs and preserve booking re
     ),
     created,
   );
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .post(`/api/v1/calls/${id}/cancel`)
     .reply(200, { data: { ...created, status: "cancelled" } });
   assert.equal(
@@ -279,7 +324,7 @@ await test("all write actions send the shared API inputs and preserve booking re
     ).status,
     "cancelled",
   );
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .post(`/api/v1/calls/${id}/reschedule`, { "scheduled_at": scheduledAt })
     .reply(200, { data: created });
   assert.equal(
@@ -296,7 +341,7 @@ await test("all write actions send the shared API inputs and preserve booking re
 });
 
 await test("an ambiguous create is not converted into a retry or successful empty result", async () => {
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .post("/api/v1/calls")
     .reply(503, {
       error: { type: "internal_error", message: "PRIVATE_RESPONSE_CONTENT" },
@@ -316,7 +361,7 @@ await test("an ambiguous create is not converted into a retry or successful empt
 });
 
 await test("find calls preserves cursor for the next page and scenario dropdown paginates", async () => {
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get("/api/v1/calls")
     .query({ limit: 5, status: "completed", cursor: "next" })
     .reply(200, { data: { calls: [call], "next_cursor": "last" } });
@@ -329,13 +374,13 @@ await test("find calls preserves cursor for the next page and scenario dropdown 
     ),
   );
   assert.equal(result[0]?.["next_cursor"], "last");
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get("/api/v1/scenarios")
     .query({ limit: 100 })
     .reply(200, {
       data: { scenarios: [{ id, name: "Synthetic" }], "next_cursor": "page2" },
     });
-  nock("https://voice-api-dev.sarj.ai")
+  nock("https://platform-api.sarj.ai")
     .get("/api/v1/scenarios")
     .query({ limit: 100, cursor: "page2" })
     .reply(200, { data: { scenarios: [], "next_cursor": null } });

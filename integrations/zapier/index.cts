@@ -13,9 +13,11 @@ function client(z: ZObject, bundle: Bundle) {
   const apiKey = bundle.authData["apiKey"];
   if (apiKey === undefined) throw new core.SarjError("invalid_key");
   const environment = bundle.authData["environment"];
+  if (environment !== undefined && environment !== "production")
+    throw new core.SarjError("invalid_environment");
   return new core.SarjClient({
     apiKey,
-    ...(environment !== undefined && { environment }),
+    environment: "production",
     transport: async (request) => {
       const response = await z.request<unknown>({
         url: request.url,
@@ -192,7 +194,7 @@ for (const op of core.operations) {
           );
           if (truncated)
             z.console.log(
-              "Sarj polling window reached its bound; use a dashboard webhook or reconcile older calls.",
+              "Sarj polling window reached its bound; reconcile older calls in the dashboard or use Find Calls.",
             );
           return items;
         }),
@@ -259,13 +261,12 @@ const app = {
     type: "custom",
     fields: [
       {
-        key: "environment",
-        label: "Environment",
+        key: "connectionName",
+        label: "Connection Name",
         type: "string",
         required: true,
-        choices: { production: "Production", dev: "Dev", preview: "Preview" },
         helpText:
-          "Select the environment that issued the key: [Production](https://platform.sarj.ai/api-keys), [Dev](https://dev.platform.sarj.ai/api-keys), or [Preview](https://preview.platform.sarj.ai/api-keys). Public launch requires production endpoints.",
+          "Enter a label for this connection, such as your [Sarj organization](https://platform.sarj.ai/) name. This label is not sent to Sarj and does not change permissions. Do not enter a password or API key here.",
       },
       {
         key: "apiKey",
@@ -273,11 +274,11 @@ const app = {
         type: "password",
         required: true,
         helpText:
-          "Use an organization-scoped key from [Sarj API Keys](https://platform.sarj.ai/api-keys). Reads need calls:read, call actions need calls:write, and the scenario dropdown needs scenarios:read. Select only needed scopes. Zapier receives the data you read.",
+          "Use a production organization-scoped key from [Sarj API Keys](https://platform.sarj.ai/api-keys). Reads need calls:read, call actions additionally need calls:write, and the optional scenario dropdown needs scenarios:read. Select only needed scopes. Zapier receives the data you read. Call creation can incur telephone charges.",
       },
     ],
     test: perform(async (api) => api.testAuth()),
-    connectionLabel: "{{environment}}",
+    connectionLabel: "{{connectionName}}",
   },
   triggers,
   searches,
