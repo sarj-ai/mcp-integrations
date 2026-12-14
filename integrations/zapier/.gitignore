@@ -8,3 +8,4 @@ dist/
 dist-test/
 
 .cache/
+index.js

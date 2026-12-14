@@ -2,7 +2,7 @@
 
 Existing app **252893**, public-release source candidate **1.1.2**. The uploaded 1.1.1 version remains private. This candidate retains all three public triggers, four searches and three call actions while restricting authentication to production. No public directory listing or completed provider review is claimed.
 
-From the repository root with Node 22, run `make setup`, `make check` and `make package`. The native build creates `integrations/zapier/build/build.zip` and `source.zip`. Core/CLI are pinned together. Build commands do not upload or create an active Zap.
+From the repository root with Node 22, run `make setup`, `make check` and `make package`. The native build creates `integrations/zapier/build/build.zip` and `source.zip`. It bundles the typed adapter to the root `index.js` required by Zapier's cloud wrapper, then extracts the ZIP and tests its standalone runtime with synthetic intercepted HTTP requests. Core/CLI are pinned together. Build commands do not upload or create an active Zap.
 
 The existing `new_call`, `call`, `transcript` and `analysis` keys are retained. New Call still means record creation. New Call Completed filters final statuses (including failed/cancelled/expired). Call Report Ready checks actual report presence. Place Outbound Call, Cancel Scheduled Call, Reschedule Call and Find Calls use the shared connector core. The scenario dropdown is hidden as a standalone event.
 
