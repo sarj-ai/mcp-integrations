@@ -2,19 +2,15 @@
   "name": "sarj-ai",
   "displayName": "Sarj AI",
   "version": "1.0.0",
-  "description": "Read-only access to Sarj AI call history, transcripts, and post-call analysis for Arabic voice AI calls.",
-  "author": { "name": "Sarj AI", "url": "https://sarj.ai" },
+  "description": "Read-only Sarj AI call history: list ended calls with status, direction, times and duration.",
+  "author": {
+    "name": "Sarj AI",
+    "url": "https://sarj.ai"
+  },
   "homepage": "https://sarj.ai",
   "repository": "https://github.com/sarj-ai/mcp-integrations",
   "license": "MIT",
-  "keywords": [
-    "sarj",
-    "calls",
-    "call-analytics",
-    "transcripts",
-    "arabic",
-    "mcp"
-  ],
+  "keywords": ["sarj", "calls", "call-history", "arabic", "mcp"],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://platform-docs.sarj.ai/mcp-server",
   "supportUrl": "https://sarj.ai/contact",
