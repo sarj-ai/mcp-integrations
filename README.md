@@ -2,9 +2,13 @@
 
 <img src="assets/logo.png" alt="Sarj AI — سرج" width="180" />
 
-Connect [Sarj AI](https://sarj.ai) to [Claude](plugins/claude/README.md), Cursor, Antigravity, Gemini CLI, Cline, the Vercel AI SDK and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
+[Claude](plugins/claude/README.md) connects to **https://platform-api.sarj.ai/api/v1/mcp/history**. Its only tool, `listCalls`, reads metadata for ended calls. It cannot place calls or retrieve transcripts, recordings or analysis.
 
-The hosted MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. The MCP client configurations connect directly using Streamable HTTP and OAuth. The AI SDK package uses your own organization-scoped API key or existing bearer token. Setup uses the existing hosted service.
+## General MCP integrations
+
+Connect [Sarj AI](https://sarj.ai) to Cursor, Antigravity, Gemini CLI, Cline, the Vercel AI SDK and other MCP clients. Find recent calls, inspect duration and outcomes, read available transcripts, and review post-call analysis from your connected Sarj organization.
+
+The general MCP endpoint is **https://platform-api.sarj.ai/api/v1/mcp**. The MCP client configurations connect directly using Streamable HTTP and OAuth. The AI SDK package uses your own organization-scoped API key or existing bearer token. Setup uses the existing hosted service.
 
 ## What you can do
 
@@ -21,7 +25,7 @@ Transcript and analysis availability depends on completion, processing and the f
 
 Use an existing Sarj organization account. OAuth access is limited by the approved scopes and your account's organization permissions. These packages request **`calls:read`** only. Sarj's current OAuth connection flow requires an account role that can create API credentials; contact your organization administrator or [Sarj support](https://sarj.ai/contact) if authorization is denied.
 
-The production server also advertises call-management tools. Starting, cancelling or rescheduling calls requires `calls:write`; the Cursor and Gemini configurations in this repository do not request that scope. Gemini additionally limits the available tools to the four read tools above. Normal client tool approvals apply.
+The general server also advertises call-management tools. Starting, cancelling or rescheduling calls requires `calls:write`; the Cursor and Gemini configurations in this repository do not request that scope. Gemini additionally limits the available tools to the four read tools above. Normal client tool approvals apply.
 
 ## Cursor
 
