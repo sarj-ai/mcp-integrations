@@ -1,0 +1,19 @@
+{
+  "name": "sarj-ai",
+  "displayName": "Sarj AI",
+  "version": "1.0.0",
+  "description": "Read-only Sarj AI call history: list ended calls with status, direction, times and duration.",
+  "author": {
+    "name": "Sarj AI",
+    "url": "https://sarj.ai"
+  },
+  "homepage": "https://sarj.ai",
+  "repository": "https://github.com/sarj-ai/mcp-integrations",
+  "license": "MIT",
+  "keywords": ["sarj", "calls", "call-history", "arabic", "mcp"],
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://platform-docs.sarj.ai/mcp-server",
+  "supportUrl": "https://sarj.ai/contact",
+  "privacyPolicyUrl": "https://sarj.ai/privacy",
+  "termsOfServiceUrl": "https://sarj.ai/terms"
+}
