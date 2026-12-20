@@ -23,7 +23,7 @@
     "invalid_datetime": "Use an ISO 8601 date and time with a timezone and a valid range.",
     "invalid_limit": "Limit is outside the supported range.",
     "invalid_cursor": "The pagination cursor is invalid.",
-    "invalid_language": "Select Arabic (ar) or English (en).",
+    "invalid_language": "Select Arabic (ar), English (en) or Urdu (ur).",
     "invalid_status": "Select a supported call status.",
     "invalid_response": "Sarj returned an unexpected response.",
     "mismatched_call": "Sarj returned data for a different call.",

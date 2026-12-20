@@ -110,7 +110,7 @@ export const fields = {
       en: "Initial call language; Arabic is the API default.",
       ar: "لغة بدء المكالمة؛ العربية هي القيمة الافتراضية.",
     },
-    choices: ["ar", "en"],
+    choices: ["ar", "en", "ur"],
   }),
   "scheduled_at": field("scheduled_at", {
     label: { en: "Scheduled At", ar: "الموعد المحدد" },
@@ -449,8 +449,8 @@ export const errors: Record<string, Localized> = Object.fromEntries(
       "مؤشر الصفحات غير صالح.",
     ],
     "invalid_language": [
-      "Select Arabic (ar) or English (en).",
-      "اختر العربية ar أو الإنجليزية en.",
+      "Select Arabic (ar), English (en) or Urdu (ur).",
+      "اختر العربية ar أو الإنجليزية en أو الأردية ur.",
     ],
     "invalid_status": [
       "Select a supported call status.",
