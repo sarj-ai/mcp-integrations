@@ -35,7 +35,9 @@ const MessageSchema = z.looseObject({
     })
     .optional(),
 });
-const AddressSchema = z.object({ port: z.number().int().min(0).max(65_535) });
+const AddressSchema = z.object({
+  port: z.number().check(z.int()).min(0).max(65_535),
+});
 export type SyntheticMessage = z.output<typeof MessageSchema>;
 export interface SyntheticOptions {
   json?: boolean;

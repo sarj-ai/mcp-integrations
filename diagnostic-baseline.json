@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "provenance": {
+    "bundleVersion": "9.807.0",
+    "consumerBaseSha": "8a029df5480137c708e69bf7e792e19bc11edfed",
+    "catalogDigest": "2062003f70652bbdfb4de0dbcd067416d496e69193d7c6ad53d936ed1780e411"
+  },
+  "diagnostics": [
+    {
+      "fingerprint": "19ddb808769e26e562e4a80c7d92126f2d6f3cc6b8915266ab226b40288ea181",
+      "source": "oxlint",
+      "ruleId": "@sarj/no-duplicate-type-declaration",
+      "path": "extensions/call-explorer/src/api.ts",
+      "count": 1
+    },
+    {
+      "fingerprint": "3f6f1525f64dbb502e38e38f80b905a1a15c01cd5f404316bfe4411b1ead98b3",
+      "source": "oxlint",
+      "ruleId": "@sarj/no-duplicate-type-declaration",
+      "path": "integrations/windmill/read-calls.ts",
+      "count": 1
+    },
+    {
+      "fingerprint": "6a1311cfb1cd168f36e24577581a7346760f33ec6ec7b5a9b801005b5b23bb72",
+      "source": "oxlint",
+      "ruleId": "@sarj/no-duplicate-type-declaration",
+      "path": "packages/connector-core/src/index.ts",
+      "count": 1
+    },
+    {
+      "fingerprint": "e96dcfa158af471ee8d041610ba0bd3a0c5bb72c1015bdc7b14de42f4a2fdb01",
+      "source": "oxlint",
+      "ruleId": "@sarj/no-duplicate-type-declaration",
+      "path": "packages/connector-core/src/index.ts",
+      "count": 1
+    },
+    {
+      "fingerprint": "eede8203289a3cef1e60b1ae48133bcb940c21b51a85d7bc480d6e06d2737b77",
+      "source": "oxlint",
+      "ruleId": "@sarj/prefer-readonly-record-constant",
+      "path": "packages/connector-core/src/operations.ts",
+      "count": 1
+    }
+  ]
+}

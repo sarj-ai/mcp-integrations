@@ -1,5 +1,5 @@
 import { z } from "zod";
-const MESSAGES: Record<number, string | undefined> = {
+const MESSAGES: Readonly<Record<number, string | undefined>> = {
   401: "Sarj rejected the credential. Check or replace the API key.",
   403: "Sarj denied this read. Check calls:read, organization permissions and pilot eligibility.",
   404: "This call is unavailable to the connected account.",
@@ -48,7 +48,7 @@ const CredentialSchema = z.object({
     .regex(/^[A-Za-z0-9\-._~+/]+=*$/),
 });
 const FiltersSchema = z.object({
-  limit: z.number().int().min(1).max(100),
+  limit: z.number().check(z.int()).min(1).max(100),
   status: StatusSchema.optional(),
   "scenario_id": z.uuid().optional(),
   "created_from": z.iso.datetime({ offset: true }).optional(),

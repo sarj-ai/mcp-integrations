@@ -48,7 +48,7 @@ export const sarjInputSchemas = {
       .describe("Exclusive upper creation-time bound."),
     limit: z
       .number()
-      .int()
+      .check(z.int())
       .min(1)
       .max(100)
       .optional()

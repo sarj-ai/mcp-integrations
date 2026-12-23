@@ -21,7 +21,7 @@ const PackedSchema = z
     z.object({
       id: z.string(),
       filename: z.string(),
-      entryCount: z.number().int().nonnegative(),
+      entryCount: z.number().check(z.int()).nonnegative(),
       size: z.number().nonnegative(),
       files: z.array(z.object({ path: z.string() })),
     }),
