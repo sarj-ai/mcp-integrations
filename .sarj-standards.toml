@@ -1,5 +1,5 @@
 # Managed by `code-standards setup`; commit this file.
-bundle = "9.582.0"
+bundle = "9.807.0"
 rule_profile = "all"
 schema = 4
 
@@ -32,6 +32,9 @@ disable = [
   "knip",
   "sqlfluff",
 ]
+
+[baseline]
+diagnostics = "diagnostic-baseline.json"
 
 [artifacts]
 durable = [
