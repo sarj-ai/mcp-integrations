@@ -209,8 +209,15 @@ export function createInput(
     "phone_number": phone.data,
     variables: variables(input["variables"]),
   };
+  const policy = TextSchema.nullish().safeParse(input["schedule_config_id"]);
+  if (!policy.success) throw new SarjError("validation_error");
+  if (policy.data !== undefined) body["schedule_config_id"] = policy.data;
   if (input["language"] !== undefined && input["language"] !== "") {
-    if (input["language"] !== "ar" && input["language"] !== "en")
+    if (
+      input["language"] !== "ar" &&
+      input["language"] !== "en" &&
+      input["language"] !== "ur"
+    )
       throw new SarjError("invalid_language");
     body.language = input["language"];
   }

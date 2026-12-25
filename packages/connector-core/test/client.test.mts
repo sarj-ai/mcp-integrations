@@ -62,6 +62,7 @@ await test("create validates E.164, variables and scheduling without sending inv
       name: "Synthetic",
     },
   );
+  assert.doesNotMatch(requests[0].body ?? "", /schedule_config_id/);
   assert.equal(requests[0].headers["Idempotency-Key"], undefined);
   for (const phoneNumber of ["+9660512345678", "0512345678", "+000000000"]) {
     await t.test(phoneNumber, async () => {
@@ -253,5 +254,39 @@ await test("status catalogues match the reviewed OpenAPI contract exactly", () =
   assert.deepEqual(
     (core.fields.status.choices ?? []).toSorted(),
     [...schemas.CallStatus.enum].toSorted(),
+  );
+});
+
+await test("place call preserves the selected retry policy and explicit null", async () => {
+  const { api, requests } = fake([
+    ok(core.samples.created),
+    ok(core.samples.created),
+  ]);
+  for (const policy of [id, null]) {
+    const input = {
+      "scenario_id": other,
+      "phone_number": "+966512345678",
+      "schedule_config_id": policy,
+    };
+    await api.placeCall(input);
+    assert.deepEqual(JSON.parse(requests.at(-1)?.body ?? "null"), {
+      ...input,
+      variables: {},
+    });
+  }
+});
+
+await test("place call accepts every language in the contract", () => {
+  for (const language of contract.schemas.Language.enum) {
+    const input = {
+      "scenario_id": other,
+      "phone_number": "+966512345678",
+      language,
+    };
+    assert.equal(core.createInput(input).language, language);
+  }
+  assert.deepEqual(
+    core.fields.language.choices?.toSorted(),
+    contract.schemas.Language.enum.toSorted(),
   );
 });
