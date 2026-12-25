@@ -79,7 +79,7 @@ It exposes the four call-read tools listed above. Supply a `calls:read` credenti
 
 ## Windmill
 
-The [Windmill integration](integrations/windmill/README.md) includes a secret credential resource and a standalone TypeScript script for four existing REST reads. It supports call filters, pagination cursors and safe errors, with no runtime dependencies. Use your own organization-scoped `calls:read` key; organization/pilot eligibility applies.
+The [Windmill integration](integrations/windmill/README.md) includes a secret credential resource and a standalone TypeScript script for four existing REST reads. It supports call filters, pagination cursors and safe errors and uses `zod` for validation. Use your own organization-scoped `calls:read` key; organization/pilot eligibility applies.
 
 ## Zapier and Make
 

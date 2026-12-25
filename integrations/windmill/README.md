@@ -1,11 +1,11 @@
 # Sarj AI for Windmill
 
-Read call history, details, transcripts and analysis from Sarj AI, the Arabic-first enterprise voice and chat platform. This standalone TypeScript script uses four existing REST GET routes. It requires no external runtime package or local MCP server.
+Read call history, details, transcripts and analysis from Sarj AI, the Arabic-first enterprise voice and chat platform. This standalone TypeScript script uses `zod` for validation and calls four existing REST GET routes without a local MCP server.
 
 1. Create the `sarj_ai` resource type from `sarj_ai.resource-type.json`.
 2. Create a resource with your own organization-scoped `calls:read` API key. Use a Windmill secret-variable reference for `api_key`.
 3. Add `read-calls.ts` as a TypeScript script and connect the resource to `auth`.
-4. Start with `listCalls`, then use the returned `call_id` with `getCall`, `getCallTranscript` or `getCallAnalysis`.
+4. Start with `listCalls`, then pass the selected call's `id` (for example, `calls[0].id`) as `call_id` to `getCall`, `getCallTranscript` or `getCallAnalysis`.
 
 An existing Sarj organization account and a role allowed to create API credentials are required. Listing calls, transcripts and analysis may require the organization's reads capability/pilot access. Fields can remain unavailable until call processing completes. Contact your organization administrator or engineering@sarj.ai if access is denied.
 
