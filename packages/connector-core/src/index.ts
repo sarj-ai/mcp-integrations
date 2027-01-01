@@ -434,20 +434,32 @@ export class SarjClient
   }
 
   async cancelCall(id: string): Promise<CallPayload> {
-    return this.#identifiedWrite(`/calls/${callId(id)}/cancel`);
+    return this.#identifiedWrite(id, "cancel");
   }
   async rescheduleCall(
     id: string,
     input: RescheduleCallRequest,
   ): Promise<CallPayload> {
-    return this.#identifiedWrite(`/calls/${callId(id)}/reschedule`, {
+    return this.#identifiedWrite(id, "reschedule", {
       "scheduled_at": schedule(input["scheduled_at"]),
     });
   }
-  async #identifiedWrite(path: string, body?: unknown): Promise<CallPayload> {
-    const data = await this.#request(path, "POST", {}, body);
+  async #identifiedWrite(
+    id: string,
+    action: "cancel" | "reschedule",
+    body?: unknown,
+  ): Promise<CallPayload> {
+    const selected = callId(id);
+    const data = await this.#request(
+      `/calls/${selected}/${action}`,
+      "POST",
+      {},
+      body,
+    );
     const parsed = CallPayloadSchema.safeParse(data);
     if (!parsed.success) throw new SarjError("invalid_response");
+    if (parsed.data.id.toLowerCase() !== selected)
+      throw new SarjError("mismatched_call");
     return parsed.data;
   }
 }

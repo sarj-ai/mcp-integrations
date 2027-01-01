@@ -255,3 +255,26 @@ await test("status catalogues match the reviewed OpenAPI contract exactly", () =
     [...schemas.CallStatus.enum].toSorted(),
   );
 });
+
+await test("cancel rejects a response for a different call", async () => {
+  const { api } = fake([
+    ok({ ...core.samples.created, id: other, status: "cancelled" }),
+  ]);
+  await assert.rejects(api.cancelCall(id), /different call/);
+});
+
+await test("reschedule rejects a response for a different call", async () => {
+  const scheduledAt = new Date(Date.now() + 3_600_000).toISOString();
+  const { api } = fake([
+    ok({
+      ...core.samples.created,
+      id: other,
+      status: "scheduled",
+      "scheduled_at": scheduledAt,
+    }),
+  ]);
+  await assert.rejects(
+    api.rescheduleCall(id, { "scheduled_at": scheduledAt }),
+    /different call/,
+  );
+});
